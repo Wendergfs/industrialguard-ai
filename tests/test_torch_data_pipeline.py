@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from industrialguard.data.archive_reader import ArchiveReader
 from industrialguard.data.cache_manager import CacheManager
 from industrialguard.data.data_module import IndustrialDataModule
-from industrialguard.data.dataset_audit import read_config
+from industrialguard.data.dataset_audit import read_config, read_dataset_config
 from industrialguard.data.discovery import discover_images
 from industrialguard.data.split_manager import assert_no_leakage, create_splits
 from industrialguard.data.torch_dataset import IndustrialAnomalyDataset
@@ -114,6 +114,7 @@ def test_data_module_cpu_loader_and_official_test_samples(tmp_path, dataset):
         writer.writeheader()
         writer.writerows(record.as_dict() for record in records)
     dataset_config = project / "configs" / "dataset.yaml"
+    unselected_dataset = "mvtec" if dataset == "mpdd" else "mpdd"
     dataset_config.write_text(
         json.dumps(
             {
@@ -123,7 +124,12 @@ def test_data_module_cpu_loader_and_official_test_samples(tmp_path, dataset):
                         "format": archive_format,
                         "expected_root": expected_root,
                         "categories": [category],
-                    }
+                    },
+                    unselected_dataset: {
+                        "archive": "${INDUSTRIALGUARD_UNMOUNTED_ARCHIVE}",
+                        "format": "zip",
+                        "categories": ["unselected"],
+                    },
                 }
             }
         ),
@@ -245,3 +251,30 @@ def test_environment_archive_paths_are_json_escaped(tmp_path, monkeypatch):
     archive = r"D:\datasets\MPDD (1).zip"
     monkeypatch.setenv("INDUSTRIALGUARD_TEST_ARCHIVE", archive)
     assert read_config(config)["archive"] == archive
+
+
+def test_selected_dataset_config_does_not_require_other_dataset_mounts(
+    tmp_path, monkeypatch
+):
+    config = tmp_path / "dataset.yaml"
+    config.write_text(
+        json.dumps(
+            {
+                "datasets": {
+                    "mpdd": {"archive": "${INDUSTRIALGUARD_MPDD_ARCHIVE}"},
+                    "mvtec": {"archive": "${INDUSTRIALGUARD_MVTEC_ARCHIVE}"},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("INDUSTRIALGUARD_MPDD_ARCHIVE", "/drive/MPDD.zip")
+    monkeypatch.delenv("INDUSTRIALGUARD_MVTEC_ARCHIVE", raising=False)
+
+    selected = read_dataset_config(config, "mpdd")
+    assert selected["datasets"]["mpdd"]["archive"] == "/drive/MPDD.zip"
+    assert selected["datasets"]["mvtec"]["archive"] == (
+        "${INDUSTRIALGUARD_MVTEC_ARCHIVE}"
+    )
+    with pytest.raises(ValueError, match="INDUSTRIALGUARD_MVTEC_ARCHIVE"):
+        read_config(config)
