@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import torch
 
+from ..data.validation_manifest import ValidatedCalibrationInput
 from .metrics import (
     aggregate_by_category,
     measure_inference,
@@ -58,6 +59,7 @@ def evaluate_model(
     threshold_method: str = "normal_quantile",
     mad_multiplier: float = 3.5,
     calibration_loader=None,
+    calibration_input: ValidatedCalibrationInput | None = None,
 ) -> dict[str, Any]:
     """Calibrate per category on validation data and score the official test once.
 
@@ -66,11 +68,37 @@ def evaluate_model(
     test split. Normal-only quantile and MAD strategies use normal calibration
     observations and do not require anomaly labels.
     """
-    loader = (
-        data_module.val_dataloader()
-        if calibration_loader is None
-        else calibration_loader
-    )
+    if threshold_method == "f1":
+        if calibration_loader is not None:
+            raise ValueError(
+                "An ordinary calibration_loader cannot be used for F1 calibration"
+            )
+        if type(calibration_input) is not ValidatedCalibrationInput:
+            raise ValueError(
+                "F1 calibration requires a ValidatedCalibrationInput from supervised preflight"
+            )
+        expected_category_set = set(getattr(data_module, "categories", ()))
+        if expected_category_set and not expected_category_set.issubset(
+            set(calibration_input.categories)
+        ):
+            raise ValueError(
+                "Validated calibration input does not cover evaluation categories"
+            )
+        calibration_input.verify_current()
+        loader = calibration_input.loader(
+            batch_size=int(getattr(data_module, "batch_size", 1)),
+            categories=expected_category_set or None,
+        )
+    else:
+        if calibration_input is not None:
+            raise ValueError(
+                "ValidatedCalibrationInput is reserved for supervised F1 calibration"
+            )
+        loader = (
+            data_module.val_dataloader()
+            if calibration_loader is None
+            else calibration_loader
+        )
     validation = _collect(model, loader, device)
     thresholds: dict[str, dict[str, Any]] = {}
     for category, validation_data in validation.items():
@@ -196,7 +224,11 @@ def evaluate_model(
         "model": model.metadata(),
         "dataset": data_module.dataset_name,
         "calibration_data_sha256": getattr(
-            getattr(loader, "dataset", None), "data_sha256", None
+            calibration_input
+            if threshold_method == "f1"
+            else getattr(loader, "dataset", None),
+            "data_sha256",
+            None,
         ),
         "threshold_source": (
             "independent labeled validation"

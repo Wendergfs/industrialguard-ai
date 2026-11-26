@@ -15,7 +15,10 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from industrialguard.data.data_module import IndustrialDataModule
 from industrialguard.data.dataset_audit import read_config
-from industrialguard.data.validation_manifest import ValidationManifestDataset
+from industrialguard.data.validation_manifest import (
+    ValidationManifestDataset,
+    create_validated_calibration_input,
+)
 from industrialguard.evaluation.metrics import aggregate_by_category
 from industrialguard.evaluation.runner import evaluate_model
 from industrialguard.mlops.reproducibility import seed_everything
@@ -49,6 +52,10 @@ def main() -> None:
         help="Root directory for relative paths in --validation-manifest",
     )
     parser.add_argument(
+        "--provenance-metadata",
+        help="Companion CSV documenting original files and collection provenance",
+    )
+    parser.add_argument(
         "--threshold-method",
         choices=("normal_quantile", "mad", "f1"),
         help="Calibration strategy; f1 requires independent labeled validation",
@@ -63,6 +70,8 @@ def main() -> None:
         parser.error(
             "--validation-manifest and --validation-root must be supplied together"
         )
+    if args.provenance_metadata and not args.validation_manifest:
+        parser.error("--provenance-metadata requires --validation-manifest")
     config = read_config(args.config)
     threshold_method = args.threshold_method or str(
         config.get("threshold_method", "normal_quantile")
@@ -71,10 +80,29 @@ def main() -> None:
         parser.error(
             "F1 threshold selection requires an independent labeled validation manifest"
         )
+    if threshold_method == "f1" and not args.provenance_metadata:
+        parser.error("F1 threshold selection requires --provenance-metadata")
     seed_everything(int(config.get("seed", 42)))
     model_name = config["model"]
     dataset_name = args.dataset or config["dataset"]
     categories = args.category or config["categories"]
+    calibration_input = None
+    if threshold_method == "f1" and args.validation_manifest and args.validation_root:
+        try:
+            calibration_input = create_validated_calibration_input(
+                args.validation_manifest,
+                args.provenance_metadata,
+                args.validation_root,
+                categories=set(categories),
+                source_datasets={dataset_name},
+                image_size=args.image_size or int(config["image_size"]),
+            )
+            calibration_input.verify_current()
+        except (ValueError, RuntimeError) as exc:
+            parser.error(f"Invalid supervised calibration manifest: {exc}")
+        calibration_provenance_sha256 = calibration_input.provenance_metadata_sha256
+    else:
+        calibration_provenance_sha256 = None
     if args.checkpoint and len(categories) != 1:
         parser.error("--checkpoint can be used with exactly one --category")
     device_value = args.device or config.get("device", "auto")
@@ -151,7 +179,11 @@ def main() -> None:
         )
         data.setup()
         calibration_loader = None
-        if args.validation_manifest and args.validation_root:
+        if (
+            args.validation_manifest
+            and args.validation_root
+            and threshold_method != "f1"
+        ):
             calibration_dataset = ValidationManifestDataset(
                 args.validation_manifest,
                 args.validation_root,
@@ -180,7 +212,12 @@ def main() -> None:
                 else float(config.get("mad_multiplier", 3.5))
             ),
             calibration_loader=calibration_loader,
+            calibration_input=calibration_input,
         )
+        if calibration_provenance_sha256:
+            report["calibration_provenance_metadata_sha256"] = (
+                calibration_provenance_sha256
+            )
         report["limited_smoke_run"] = args.limit_per_split is not None
         _save_outcome_diagnostics(
             model, data, report, category, device, output / "images"
