@@ -165,6 +165,52 @@ def test_data_module_cpu_loader_and_official_test_samples(tmp_path, dataset):
     )
 
 
+def test_data_module_fails_before_training_when_anomaly_mask_is_missing(tmp_path):
+    project = tmp_path / "project"
+    (project / "configs").mkdir(parents=True)
+    (project / "reports" / "dataset_audit").mkdir(parents=True)
+    image_name = "MPDD/bracket_black/test/scratch/defect.png"
+    records, _ = discover_images(
+        "mpdd",
+        [image_name],
+        ["bracket_black"],
+        "MPDD",
+    )
+    record = records[0]
+    assert record.image_type == "anomalous"
+    with (project / "reports" / "dataset_audit" / "mpdd_inventory.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(record.as_dict()))
+        writer.writeheader()
+        writer.writerow(record.as_dict())
+    dataset_config = project / "configs" / "dataset.yaml"
+    dataset_config.write_text(
+        json.dumps(
+            {
+                "datasets": {
+                    "mpdd": {
+                        "archive": str(tmp_path / "not-opened.zip"),
+                        "format": "zip",
+                        "expected_root": "MPDD",
+                        "categories": ["bracket_black"],
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    module = IndustrialDataModule(
+        "mpdd",
+        ["bracket_black"],
+        dataset_config=dataset_config,
+        image_size=32,
+        batch_size=1,
+    )
+    with pytest.raises(ValueError, match="lack a ground-truth mask"):
+        module.setup()
+
+
 def test_cache_repairs_corruption_and_is_idempotent(tmp_path):
     archive_path = tmp_path / "fixture.zip"
     member = "MPDD/bracket_black/train/good/one.png"
