@@ -65,7 +65,12 @@ def tracking_uri(project_root: Path) -> str:
     return f"sqlite:///{database.as_posix()}"
 
 
-def configure_local_mlflow(project_root: Path, mlflow_module=None) -> str:
+def configure_local_mlflow(
+    project_root: Path,
+    mlflow_module=None,
+    *,
+    experiment_name: str = "IndustrialGuard-Phase4-Benchmark",
+) -> str:
     """Configure a persistent local SQLite store and local artifact root only."""
     if mlflow_module is None:
         mlflow_module = importlib.import_module("mlflow")
@@ -73,7 +78,6 @@ def configure_local_mlflow(project_root: Path, mlflow_module=None) -> str:
     root.mkdir(parents=True, exist_ok=True)
     uri = tracking_uri(project_root)
     mlflow_module.set_tracking_uri(uri)
-    experiment_name = "IndustrialGuard-Phase4-Benchmark"
     existing = mlflow_module.get_experiment_by_name(experiment_name)
     if existing is None:
         artifact = (root / "artifacts").as_uri()
@@ -87,15 +91,53 @@ def configure_local_mlflow(project_root: Path, mlflow_module=None) -> str:
 
 def latest_attempt_state(experiment_dir: Path) -> str | None:
     """Read latest immutable attempt state used by benchmark resume logic."""
-    attempts = sorted(experiment_dir.glob("attempt-*/status.json"))
+    attempts = []
+    for status_path in experiment_dir.glob("attempt-*/status.json"):
+        suffix = status_path.parent.name.removeprefix("attempt-")
+        if suffix.isdecimal():
+            attempts.append((int(suffix), status_path))
     if not attempts:
         return None
-    return json.loads(attempts[-1].read_text(encoding="utf-8")).get("state")
+    latest = max(attempts, key=lambda item: item[0])[1]
+    return json.loads(latest.read_text(encoding="utf-8")).get("state")
 
 
 def next_attempt_number(experiment_dir: Path) -> int:
     """Choose a new attempt directory without overwriting any past attempt."""
-    return 1 + len(list(experiment_dir.glob("attempt-*")))
+    numbers = []
+    for path in experiment_dir.glob("attempt-*"):
+        match = path.name.removeprefix("attempt-")
+        if match.isdecimal():
+            numbers.append(int(match))
+    return max(numbers, default=0) + 1
+
+
+def select_benchmark_categories(
+    dataset: str,
+    requested: list[str] | None,
+    *,
+    all_categories: bool,
+    dataset_categories: dict[str, list[str]],
+    prioritized_categories: dict[str, list[str]],
+) -> list[str]:
+    """Resolve explicit or configured priority categories with validation."""
+    available = dataset_categories.get(dataset)
+    if available is None:
+        raise ValueError(f"Unknown dataset {dataset!r}")
+    if all_categories:
+        selected = prioritized_categories.get(dataset)
+        if not isinstance(selected, list) or not selected:
+            raise ValueError(f"No benchmark categories configured for {dataset!r}")
+    else:
+        selected = requested
+    if not selected:
+        raise ValueError("At least one benchmark category must be selected")
+    unknown = sorted(set(selected) - set(available))
+    if unknown:
+        raise ValueError(f"Unknown {dataset} categories: {unknown}")
+    if len(selected) != len(set(selected)):
+        raise ValueError("Duplicate category selections are not allowed")
+    return list(selected)
 
 
 def metric_scalars(row: dict[str, Any]) -> dict[str, float]:
@@ -115,6 +157,43 @@ def metric_scalars(row: dict[str, Any]) -> dict[str, float]:
         ):
             output[key] = float(value)
     return output
+
+
+def benchmark_run_parameters(
+    *,
+    config: dict[str, Any],
+    config_sha256: str,
+    training_samples: int | None = None,
+    validation_samples: int | None = None,
+    test_samples: int | None = None,
+    image_threshold: float | None = None,
+    pixel_threshold: float | None = None,
+) -> dict[str, str | int | float | bool]:
+    """Build explicit, non-secret MLflow parameters from observed run data."""
+    parameters: dict[str, str | int | float | bool] = {
+        "seed": int(config["seed"]),
+        "architecture": str(config.get("architecture", config["model"])),
+        "input_resolution": int(config["image_size"]),
+        "batch_size": int(config["batch_size"]),
+        "threshold_method": str(config["threshold_method"]),
+        "config_sha256": config_sha256,
+        "hyperparameters": canonical_json(config.get("hyperparameters", {}))[:450],
+    }
+    observed = {
+        "training_samples": training_samples,
+        "validation_samples": validation_samples,
+        "test_samples": test_samples,
+        "image_threshold": image_threshold,
+        "pixel_threshold": pixel_threshold,
+    }
+    for key, value in observed.items():
+        if value is not None:
+            parameters[key] = value
+    if "pretrained" in config:
+        parameters["pretrained"] = bool(config["pretrained"])
+    if "backbone" in config:
+        parameters["backbone"] = str(config["backbone"])
+    return parameters
 
 
 def dataset_model_macro_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
