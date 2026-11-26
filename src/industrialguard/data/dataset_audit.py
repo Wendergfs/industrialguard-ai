@@ -28,6 +28,43 @@ def read_config(path: str | Path) -> dict:
     return json.loads(re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", expand, raw))
 
 
+def read_dataset_config(path: str | Path, dataset: str) -> dict:
+    """Load dataset configuration while expanding only the selected dataset.
+
+    This lets a single-dataset run work when other configured archives are not
+    mounted (for example MPDD in Colab without MVTec). Unselected placeholders
+    remain literal strings and are never used by the selected run.
+    """
+    raw = Path(path).read_text(encoding="utf-8")
+    config = json.loads(raw)
+    try:
+        selected = config["datasets"][dataset]
+    except (KeyError, TypeError) as exc:
+        raise ValueError(f"Unknown dataset configuration {dataset!r}") from exc
+
+    def expand_selected(value):
+        if isinstance(value, dict):
+            return {key: expand_selected(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [expand_selected(item) for item in value]
+        if isinstance(value, str):
+
+            def expand(match: re.Match[str]) -> str:
+                variable = match.group(1)
+                resolved = os.environ.get(variable)
+                if not resolved:
+                    raise ValueError(
+                        f"Required environment variable {variable} is not set"
+                    )
+                return resolved
+
+            return re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", expand, value)
+        return value
+
+    config["datasets"][dataset] = expand_selected(selected)
+    return config
+
+
 def audit_dataset(name: str, spec: dict, output: Path) -> tuple[list, dict, dict]:
     archive = Path(spec["archive"])
     if not archive.is_file():
