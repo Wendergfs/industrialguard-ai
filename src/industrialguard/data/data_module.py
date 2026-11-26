@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 
 from .archive_reader import ArchiveReader
 from .cache_manager import CacheManager
-from .dataset_audit import read_config
+from .dataset_audit import read_config, read_dataset_config
 from .discovery import ImageRecord
 from .split_manager import create_splits
 from .torch_dataset import IndustrialAnomalyDataset
@@ -47,11 +47,13 @@ class IndustrialDataModule:
     ):
         self.dataset_config_path = Path(dataset_config).resolve()
         self.project_root = self.dataset_config_path.parent.parent
-        self.dataset_config = read_config(self.dataset_config_path)
         self.experiment = (
             read_config(experiment_config) if Path(experiment_config).is_file() else {}
         )
         self.dataset_name = dataset or self.experiment.get("dataset", "mpdd")
+        self.dataset_config = read_dataset_config(
+            self.dataset_config_path, self.dataset_name
+        )
         if self.dataset_name not in self.dataset_config["datasets"]:
             raise ValueError(f"Unknown dataset {self.dataset_name!r}")
         spec = self.dataset_config["datasets"][self.dataset_name]
