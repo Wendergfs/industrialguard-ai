@@ -176,21 +176,27 @@ $env:PIP_CACHE_DIR = "$PWD/.cache/pip"
 .\.venv\Scripts\python.exe -m pip install -e ".[models,evaluation,dev,mlops]"
 ```
 
-Run a selected subset. Dataset and model must be explicit; choose a category or `--all-categories`, so invoking the runner cannot accidentally start all 63 model/category combinations:
+Run a selected subset. Dataset and model must be explicit; choose a category or `--all-categories`. The Phase 8 priority selection contains eight categories and its full three-model comparison requires `--allow-massive`:
 
 ```powershell
 # One model/category
 .\.venv\Scripts\python.exe scripts/run_benchmark.py --dataset mpdd --model padim --category bracket_black --device auto
 
-# One model across a dataset
+# One model across the Phase 8 priority categories for a dataset
 .\.venv\Scripts\python.exe scripts/run_benchmark.py --dataset mvtec --model patchcore --all-categories --device cuda --batch-size 8 --image-size 256
 
 # All three models for one category
 .\.venv\Scripts\python.exe scripts/run_benchmark.py --dataset mvtec --model all --category screw --device cuda
 
-# The full 63-run selection is possible only when explicitly requested
-.\.venv\Scripts\python.exe scripts/run_benchmark.py --dataset all --model all --all-categories --device cuda
+# All 8 priority categories across all 3 models (24 runs); requires explicit acknowledgement
+.\.venv\Scripts\python.exe scripts/run_benchmark.py --dataset all --model all --all-categories --device cuda --allow-massive --teacher-checkpoint 'D:/resources/efficientad/pretrained_teacher_small.pth' --imagenet-penalty-dir 'D:/resources/imagenette2/train'
 ```
+
+Phase 8 priorities are the six MPDD mechanical-component categories and MVTec
+AD `screw`/`metal_nut`, configured in `configs/benchmark.yaml`. The Phase 8
+runner uses only normal-only `normal_quantile` or `mad` thresholds and rejects
+external validation manifests; the separate Phase 7 evaluation workflow
+retains its provenance-gated supervised path. See the [Phase 8 protocol](docs/research/phase8_multi_category_benchmark.md) for split rules, tracking fields, resume behavior, prerequisites, and launch examples. For the first GPU run from Google Colab, follow the [Colab execution guide](docs/research/phase8_colab_execution.md) and use the dedicated [Phase 8 notebook](notebooks/colab/03_phase8_padim_mpdd_bracket_black.ipynb); the older Phase 5 notebook and its historical outputs are preserved unchanged.
 
 PaDiM and PatchCore require torchvision ImageNet ResNet weights. The runner checks the local Torch cache and stops before fitting if those weights are absent; only add `--allow-pretrained-download` when you explicitly authorize that download. EfficientAD requires the teacher checkpoint and ImageNet penalty images as explicit paths. `--max-steps` can limit EfficientAD for a pilot; reduced-step runs are not full benchmark runs:
 
