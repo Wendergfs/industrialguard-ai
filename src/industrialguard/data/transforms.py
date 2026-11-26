@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 import torch
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 
 def _to_tensor(image: Image.Image) -> torch.Tensor:
@@ -55,8 +55,41 @@ class MaskTransform:
 
     def __call__(self, mask: Image.Image) -> torch.Tensor:
         width, height = self.image_size[1], self.image_size[0]
-        mask = mask.convert("L").resize((width, height), Image.Resampling.NEAREST)
+        mask = mask_to_l(mask).resize((width, height), Image.Resampling.NEAREST)
         return (_to_tensor(mask) > 0).to(dtype=torch.float32)
+
+
+def mask_to_l(mask: Image.Image) -> Image.Image:
+    """Convert supported binary mask modes to L with explicit alpha semantics.
+
+    Supported input modes are 1, L, P, I;16, RGB, RGBA, and LA. RGB masks
+    must be grayscale replicated across all channels. RGBA/LA alpha must be
+    binary; transparent pixels are background and opaque pixels use luminance.
+    """
+    if mask.mode in {"RGBA", "LA"}:
+        alpha = mask.getchannel("A")
+        if sum(alpha.histogram()[1:255]):
+            raise ValueError("Mask alpha must use binary 0/255 values")
+        luminance = mask.convert("L")
+        return Image.composite(luminance, Image.new("L", mask.size, 0), alpha)
+    if mask.mode == "RGB":
+        red, green, blue = mask.split()
+        if (
+            ImageChops.difference(red, green).getbbox()
+            or ImageChops.difference(red, blue).getbbox()
+        ):
+            raise ValueError("RGB masks must have identical color channels")
+        return red
+    if mask.mode == "P" and "transparency" in mask.info:
+        return mask_to_l(mask.convert("RGBA"))
+    if mask.mode in {"1", "L", "P"}:
+        return mask.convert("L")
+    if mask.mode.startswith("I;16"):
+        values = mask.getcolors(maxcolors=4)
+        if values is None or {value for _, value in values} - {0, 1, 255}:
+            raise ValueError("16-bit masks must use binary 0/1 or 0/255 values")
+        return mask.convert("L")
+    raise ValueError(f"Unsupported mask image mode: {mask.mode}")
 
 
 class PairedTransform:

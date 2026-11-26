@@ -162,6 +162,16 @@ class IndustrialDataModule:
         """Discover configured inventory records and cache only selected files."""
         spec = self.dataset_config["datasets"][self.dataset_name]
         records = self._load_inventory()
+        missing_masks = [
+            record.image_path
+            for record in records
+            if record.image_type == "anomalous" and not record.mask_path
+        ]
+        if missing_masks:
+            preview = ", ".join(missing_masks[:5])
+            raise ValueError(
+                f"{len(missing_masks)} anomalous inventory records lack a ground-truth mask: {preview}"
+            )
         splits = create_splits(records, self.validation_fraction, self.seed)
         self.split_records = {
             name: self._limit(split_records, name)
