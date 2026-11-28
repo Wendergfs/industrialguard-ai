@@ -32,6 +32,8 @@ runs/
 *.egg-info/
 build/
 dist/
+/frontend/node_modules/
+/frontend/dist/
 # Keep DVC metadata (`.dvc/`, `*.dvc`) versioned in Git.
 .dvc/tmp/
 .dvc/cache/

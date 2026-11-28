@@ -15,6 +15,11 @@ analysis = ["matplotlib>=3.8"]
 models = ["torchvision>=0.25.0", "anomalib>=2.7.0,<3"]
 evaluation = ["numpy>=1.24", "scikit-learn>=1.3", "scipy>=1.10"]
 mlops = ["mlflow>=3.0,<4", "dvc>=3.50,<4"]
+api = [
+    "fastapi>=0.115,<1",
+    "python-multipart>=0.0.34,<1",
+    "uvicorn[standard]>=0.30,<1",
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}

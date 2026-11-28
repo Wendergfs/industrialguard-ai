@@ -6,6 +6,32 @@ Industrial visual anomaly detection research project. Phase 1 audits MPDD and MV
 
 MPDD is reported as the primary mechanical-component benchmark. MVTec AD is a broader complementary industrial anomaly benchmark. Their test data and aggregate scores are kept separate.
 
+## Local inspection workspace
+
+A React/Vite inspection workspace is available in `frontend/`. The first integrated workflow is PaDiM on MPDD `bracket_black`. The UI sends images only to the local API on the same computer and shows the image score, calibrated threshold, heatmap overlay, and thresholded anomaly regions.
+
+Requirements: Node.js 20.19+ or 22.12+.
+
+Start the API in one PowerShell terminal from the project root. Set the checkpoint path after a trained checkpoint is available:
+
+```powershell
+py -3 -m pip install -e ".[api,models]"
+$env:INDUSTRIALGUARD_CHECKPOINT = 'D:/path/to/padim/mpdd/bracket_black/model.pt'
+py -3 -m uvicorn industrialguard.api:app --app-dir src --reload
+```
+
+Start the frontend in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. The API starts without a checkpoint but reports `not_ready`; predictions remain disabled until `INDUSTRIALGUARD_CHECKPOINT` points to a trained PaDiM checkpoint with validation thresholds. Checkpoints are git-ignored, so set this path locally on the computer running the API instead of adding the model file to Git. API documentation is available at `http://127.0.0.1:8000/docs`.
+
+The workspace also displays the checked-in historical benchmark at `/api/benchmark`. It is a research result, not a claim that a newly uploaded image was analyzed. The recorded run has 12.8% image recall at its saved threshold and 0.007 segmentation Dice; the checkpoint and per-image artifacts were exported outside this repository. Live inference therefore requires the trained checkpoint from that run (or a newly trained, calibrated PaDiM checkpoint). Uploads are limited to JPG, PNG, or WebP files up to 20 MB and 40 megapixels.
+
 ## Data and experimental protocol
 
 - MPDD’s verified archive layout is `MPDD/<category>/{train/good,test/good,test/<defect>,ground_truth/<defect>}`.
