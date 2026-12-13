@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:industrialguard:benchmark-result:v1",
+  "title": "IndustrialGuard synthetic benchmark result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "created_at", "model_name", "model_version", "model_configuration", "model_config_fingerprint", "checkpoint_fingerprint", "dataset_id", "dataset_split", "dataset_authorization_status", "data_designation", "sample_count", "image_metrics", "pixel_metrics", "threshold_provenance", "performance", "environment", "random_seeds", "source_provenance", "dataset_fingerprint", "results_fingerprint", "diagnostics", "warnings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "model_name": {"type": "string", "minLength": 1},
+    "model_version": {"type": ["string", "null"]},
+    "model_configuration": {"type": "object"},
+    "model_config_fingerprint": {"$ref": "#/$defs/sha256"},
+    "checkpoint_fingerprint": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_split": {"type": "string", "minLength": 1},
+    "dataset_authorization_status": {"type": "string", "minLength": 1},
+    "data_designation": {"enum": ["synthetic", "authorized_real"]},
+    "sample_count": {"type": "integer", "minimum": 0},
+    "image_metrics": {"type": "object"},
+    "pixel_metrics": {"type": "object"},
+    "threshold_provenance": {
+      "type": "object",
+      "required": ["image", "pixel"],
+      "properties": {
+        "image": {"$ref": "#/$defs/threshold"},
+        "pixel": {"$ref": "#/$defs/threshold"}
+      },
+      "additionalProperties": false
+    },
+    "performance": {"type": "object"},
+    "environment": {"type": "object"},
+    "random_seeds": {"type": "object"},
+    "source_provenance": {"type": "object"},
+    "dataset_fingerprint": {"$ref": "#/$defs/sha256"},
+    "results_fingerprint": {"$ref": "#/$defs/sha256"},
+    "diagnostics": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "threshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "type", "quantile", "source", "split", "sample_count", "dataset_id", "sample_fingerprint", "calibration_run_id", "calibration_timestamp", "protocol"],
+      "properties": {
+        "value": {"type": "number"},
+        "type": {"const": "normal_quantile"},
+        "quantile": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "source": {"type": "string"},
+        "split": {"type": "string"},
+        "sample_count": {"type": "integer", "minimum": 1},
+        "dataset_id": {"type": "string"},
+        "sample_fingerprint": {"$ref": "#/$defs/sha256"},
+        "calibration_run_id": {"type": "string"},
+        "calibration_timestamp": {"type": "string", "format": "date-time"},
+        "protocol": {"type": "string"}
+      }
+    }
+  }
+}

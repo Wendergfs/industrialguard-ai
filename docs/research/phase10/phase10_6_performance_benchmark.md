@@ -1,0 +1,5 @@
+# Phase 10.6 — Performance measurement protocol
+
+`measure_predict` separates warm-up from measured iterations, uses `perf_counter_ns`, and synchronizes CUDA before/after calls. It reports per-image mean, median, standard deviation, P90, P95, min/max, throughput, Python `tracemalloc` peak, CUDA max allocated bytes when available, parameter count, optional checkpoint size, batch/device/precision, and safe runtime version/device fields. CUDA values are null on CPU. Fewer than 30 measured iterations are flagged as a small sample. `measure_stage` can wrap initialization, checkpoint loading or synthetic fit and labels its memory as Python allocations only.
+
+Measurements are descriptive synthetic software checks, not SLAs. Python allocation tracking is not process RSS or total native tensor memory. Hardware comparisons require same environment/device/resolution/batch/precision; no cross-hardware ranking is inferred. The Phase 10 evaluation runner does not silently perform extra warm-up inference; callers invoke measurement separately and may attach the result to the benchmark envelope.
