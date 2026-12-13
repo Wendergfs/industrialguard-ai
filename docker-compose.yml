@@ -1,0 +1,112 @@
+name: industrialguard
+
+services:
+  db:
+    image: postgres:16.15-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: "no"
+    environment:
+      APP_ENV: ${APP_ENV:?Set APP_ENV in .env}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      INFERENCE_PROVIDER: ${INFERENCE_PROVIDER:?Set INFERENCE_PROVIDER in .env}
+    command: ["python", "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app_internal
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:?Set APP_ENV in .env}
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      INFERENCE_PROVIDER: ${INFERENCE_PROVIDER:?Set INFERENCE_PROVIDER in .env}
+      AUTHENTICATION_ENABLED: ${AUTHENTICATION_ENABLED:-false}
+      MAX_IMAGE_SIZE_MB: ${MAX_IMAGE_SIZE_MB:-10}
+      MAX_BATCH_SIZE: ${MAX_BATCH_SIZE:-8}
+      MAX_INFERENCE_CONCURRENCY: ${MAX_INFERENCE_CONCURRENCY:-1}
+      MAX_IMAGE_DIMENSION: ${MAX_IMAGE_DIMENSION:-4096}
+      IMAGE_SIZE: ${IMAGE_SIZE:-256}
+      STORAGE_PATH: /var/lib/industrialguard/inspection-artifacts
+      UPLOAD_RETENTION_HOURS: "0"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      API_VERSION: ${API_VERSION:-0.1.0}
+      PHASE12_MLFLOW_STORE: /var/lib/industrialguard/mlflow
+      PHASE11_ARTIFACT_ROOT: /app/reports/phase10/phase10_8/runs/phase10-8-20261213T150230Z-707415a8
+      PHASE11_CALIBRATION_ROOT: /app/reports/phase11/calibration/v2
+      PHASE11_ENSEMBLE_CONFIG: /app/configs/inference/phase11_ensemble.json
+      PHASE12_MODEL_REGISTRY: /app/reports/phase12/model_registry
+      PHASE12_REQUIRE_REGISTERED_MODEL: "true"
+      PHASE12_MLFLOW_TRACKING_ENABLED: ${PHASE12_MLFLOW_TRACKING_ENABLED:-true}
+      INDUSTRIALGUARD_MLFLOW_BACKEND: local
+    volumes:
+      - inspection_artifacts:/var/lib/industrialguard/inspection-artifacts
+      - mlflow_data:/var/lib/industrialguard/mlflow
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - app_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=2)"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - app_internal
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:8080/ || exit 1"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  postgres_data:
+  inspection_artifacts:
+  mlflow_data:
+
+networks:
+  app_internal:
+    internal: true
+  edge: {}

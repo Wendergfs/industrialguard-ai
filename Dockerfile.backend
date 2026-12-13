@@ -1,0 +1,36 @@
+FROM python:3.11.18-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src \
+    APP_ENV=development \
+    API_HOST=0.0.0.0 \
+    API_PORT=8000
+
+WORKDIR /app
+
+RUN groupadd --system app \
+    && useradd --system --gid app --home-dir /app app \
+    && mkdir -p /var/lib/industrialguard/inspection-artifacts /var/lib/industrialguard/mlflow \
+    && chown -R app:app /var/lib/industrialguard
+
+COPY requirements-api-docker.txt ./requirements-api-docker.txt
+RUN python -m pip install --no-cache-dir --disable-pip-version-check \
+    --requirement requirements-api-docker.txt
+
+COPY alembic.ini ./alembic.ini
+COPY src/industrialguard/__init__.py ./src/industrialguard/__init__.py
+COPY src/industrialguard/api ./src/industrialguard/api
+COPY src/industrialguard/anomaly ./src/industrialguard/anomaly
+COPY src/industrialguard/models ./src/industrialguard/models
+COPY src/industrialguard/mlops/__init__.py ./src/industrialguard/mlops/__init__.py
+COPY src/industrialguard/mlops/model_lifecycle.py ./src/industrialguard/mlops/model_lifecycle.py
+
+USER app:app
+EXPOSE 8000
+
+# Liveness/readiness both include the actual provider and database checks.
+HEALTHCHECK --interval=20s --timeout=3s --start-period=20s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=2)" || exit 1
+
+CMD ["python", "-m", "uvicorn", "industrialguard.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,30 @@
+# Optional read-only mounts for the existing local Phase 11/12 model artifacts.
+# Use together with docker-compose.yml. The application image does not copy
+# these files, and the model runtime dependencies remain a separate requirement.
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: ${PHASE11_ARTIFACTS_HOST_PATH:?Set PHASE11_ARTIFACTS_HOST_PATH in .env}
+        target: /app/reports/phase10/phase10_8/runs/phase10-8-20261213T150230Z-707415a8
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PHASE11_CALIBRATION_HOST_PATH:?Set PHASE11_CALIBRATION_HOST_PATH in .env}
+        target: /app/reports/phase11/calibration/v2
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PHASE11_ENSEMBLE_CONFIG_HOST_PATH:?Set PHASE11_ENSEMBLE_CONFIG_HOST_PATH in .env}
+        target: /app/configs/inference/phase11_ensemble.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PHASE12_MODEL_REGISTRY_HOST_PATH:?Set PHASE12_MODEL_REGISTRY_HOST_PATH in .env}
+        target: /app/reports/phase12/model_registry
+        read_only: true
+        bind:
+          create_host_path: false
