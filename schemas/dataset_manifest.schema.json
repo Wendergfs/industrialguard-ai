@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "industrialguard.dataset_manifest/1.0",
+  "title": "IndustrialGuard governed dataset execution manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_name", "schema_version", "dataset_id", "dataset_version", "dataset_source", "license_ref", "governance_status", "dataset_fingerprint", "split_fingerprint", "manifest_fingerprint", "protocol", "records"],
+  "properties": {
+    "schema_name": {"const": "industrialguard.dataset_manifest"},
+    "schema_version": {"const": "1.0"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_version": {"type": "string", "minLength": 1},
+    "dataset_source": {"type": "string", "minLength": 1},
+    "license_ref": {"type": "string", "minLength": 1},
+    "governance_status": {"enum": ["DISCOVERED", "DOCUMENTED", "AUDIT_PENDING", "QUARANTINED", "RESEARCH_APPROVED", "BENCHMARK_APPROVED", "COMMERCIAL_RESTRICTED", "REJECTED"]},
+    "dataset_fingerprint": {"$ref": "#/$defs/sha256"},
+    "split_fingerprint": {"$ref": "#/$defs/sha256"},
+    "manifest_fingerprint": {"$ref": "#/$defs/sha256"},
+    "generated_at": {"type": ["string", "null"], "format": "date-time"},
+    "generation_metadata": {"type": "object"},
+    "protocol": {"type": "object", "additionalProperties": false, "required": ["version", "status"], "properties": {"version": {"type": "string", "minLength": 1}, "status": {"enum": ["DRAFT", "REVIEWED", "LOCKED", "EXECUTABLE", "BLOCKED", "SUPERSEDED"]}}},
+    "records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/record"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dataset_id", "category", "sample_id", "image_ref", "image_sha256", "split", "role", "label", "acquisition_group", "provenance_ref", "exposure_status", "quarantined", "governance_status", "mask_ref", "mask_sha256"],
+      "properties": {
+        "dataset_id": {"type": "string", "minLength": 1}, "category": {"type": "string", "minLength": 1}, "sample_id": {"type": "string", "minLength": 1},
+        "image_ref": {"type": "string", "minLength": 1}, "image_sha256": {"$ref": "#/$defs/sha256"},
+        "mask_ref": {"type": ["string", "null"]}, "mask_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "split": {"type": "string", "minLength": 1}, "role": {"enum": ["TRAIN", "VALIDATION", "CALIBRATION", "DEVELOPMENT_TEST", "SEALED_HOLDOUT", "QUARANTINED"]},
+        "label": {"type": "integer", "enum": [0, 1]}, "acquisition_group": {"type": ["string", "null"]}, "provenance_ref": {"type": "string", "minLength": 1},
+        "exposure_status": {"enum": ["UNEXPOSED_VERIFIED", "EXPOSED_CONFIRMED", "EXPOSURE_UNKNOWN", "QUARANTINED", "RELEASED_WITH_EVIDENCE"]},
+        "quarantined": {"type": "boolean"}, "governance_status": {"enum": ["DISCOVERED", "DOCUMENTED", "AUDIT_PENDING", "QUARANTINED", "RESEARCH_APPROVED", "BENCHMARK_APPROVED", "COMMERCIAL_RESTRICTED", "REJECTED"]},
+        "perceptual_fingerprint": {"type": ["object", "null"]}
+      }
+    }
+  }
+}

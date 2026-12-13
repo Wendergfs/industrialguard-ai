@@ -8,16 +8,28 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import Any, cast
 
-import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from industrialguard.data.data_module import IndustrialDataModule
 from industrialguard.data.dataset_audit import read_config
-from industrialguard.evaluation.metrics import select_threshold
-from industrialguard.evaluation.runner import _collect
-from industrialguard.mlops.reproducibility import seed_everything
+from industrialguard.data.governance import require_readiness_for_targets
+from industrialguard.data.governance_enforcement import (
+    authorize_targets,
+    sample_ids_for_targets,
+)
+from industrialguard.mlops.reproducibility import (
+    canonical_torch_device,
+    seed_everything,
+)
+from industrialguard.models.efficientad import (
+    EfficientAD,
+    ensure_efficientad_diagnostic_paths_are_new,
+    serialize_efficientad_diagnostics,
+)
+from industrialguard.models.patchcore import PatchCore, serialize_diagnostic_json
 from industrialguard.models.registry import create_model
 
 
@@ -89,11 +101,77 @@ def main() -> None:
         action="store_true",
         help="Disable pretrained weights for isolated architecture smoke checks only",
     )
+    parser.add_argument(
+        "--patchcore-diagnostics",
+        action="store_true",
+        help="Collect optional PatchCore fit and prediction diagnostics",
+    )
+    parser.add_argument(
+        "--governance-manifest",
+        action="append",
+        required=True,
+        help="Scoped Phase 9 JSON manifest; repeat once per selected dataset",
+    )
+    parser.add_argument(
+        "--governance-registry",
+        default=str(
+            Path(__file__).resolve().parents[1]
+            / "configs"
+            / "governance"
+            / "dataset_governance.json"
+        ),
+    )
+    parser.add_argument("--trust-root-registry")
+    parser.add_argument("--trust-root-registry-sha256")
     args = parser.parse_args()
     config = read_config(args.config)
     model_name = config["model"]
     dataset_name = args.dataset or config["dataset"]
     categories = args.category or config["categories"]
+    try:
+        target_scope = {dataset_name: categories}
+        train_scope = sample_ids_for_targets(
+            args.governance_manifest, targets=target_scope, usage="training"
+        )
+        validation_scope = sample_ids_for_targets(
+            args.governance_manifest, targets=target_scope, usage="validation"
+        )
+        require_readiness_for_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets={dataset_name: categories},
+            sample_ids_by_target=train_scope,
+            usage="training",
+        )
+        require_readiness_for_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            sample_ids_by_target=validation_scope,
+            usage="validation",
+        )
+        authorizations = authorize_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets={dataset_name: categories},
+            usage="training",
+            sample_ids_by_target=train_scope,
+            trust_root_registry_path=args.trust_root_registry,
+            expected_trust_root_registry_sha256=args.trust_root_registry_sha256,
+        )
+        validation_authorizations = authorize_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            usage="validation",
+            sample_ids_by_target=validation_scope,
+            trust_root_registry_path=args.trust_root_registry,
+            expected_trust_root_registry_sha256=args.trust_root_registry_sha256,
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        parser.error(
+            f"Dataset governance gate failed before training/data access: {exc}"
+        )
     device = _device(args.device or config.get("device", "auto"))
     seed = int(config.get("seed", 42))
     seed_everything(seed)
@@ -108,6 +186,13 @@ def main() -> None:
             raise FileExistsError(
                 f"Checkpoint already exists: {target}. Choose a new checkpoint_dir or pass --overwrite."
             )
+        if model_name == "efficientad" and config.get("collect_diagnostics", False):
+            diagnostic_outputs = (
+                target.with_name("training_metadata.json"),
+                target.with_name("efficientad_diagnostics.json"),
+                target.with_name("efficientad_loss_history.json"),
+            )
+            ensure_efficientad_diagnostic_paths_are_new(diagnostic_outputs)
         pretrained = False
         if model_name in {"padim", "patchcore"}:
             pretrained = (
@@ -143,6 +228,10 @@ def main() -> None:
             validation_fraction=float(config.get("validation_fraction", 0.1)),
             cache_dir=config.get("cache_dir", ".cache/datasets"),
             limit_per_split=args.limit_per_split,
+            authorization=authorizations[(dataset_name, category)],
+            validation_authorization=validation_authorizations[
+                (dataset_name, category)
+            ],
         )
         data.setup()
         model_kwargs = dict(config.get("hyperparameters", {}))
@@ -152,9 +241,18 @@ def main() -> None:
                 pretrained=pretrained,
                 seed=seed,
             )
+        if model_name == "padim" and config.get("collect_diagnostics", False):
+            model_kwargs["diagnostics_enabled"] = True
+        if model_name == "patchcore":
+            model_kwargs["diagnostics_enabled"] = bool(
+                args.patchcore_diagnostics or config.get("collect_diagnostics", False)
+            )
         if model_name == "efficientad":
             model_kwargs["teacher_checkpoint"] = args.teacher_checkpoint or config.get(
                 "teacher_checkpoint"
+            )
+            model_kwargs["diagnostics_enabled"] = bool(
+                config.get("collect_diagnostics", False)
             )
         model_kwargs["device"] = device
         model = create_model(model_name, **model_kwargs)
@@ -191,68 +289,103 @@ def main() -> None:
                 data.val_dataloader(),
                 penalty_loader=penalty_loader,
                 max_steps=args.max_steps or int(config["max_steps"]),
+                authorization=authorizations[(dataset_name, category)],
+                validation_authorization=validation_authorizations[
+                    (dataset_name, category)
+                ],
             )
         elif model_name == "padim":
             model.fit(
                 data.train_dataloader(),
                 data.val_dataloader(),
                 max_train_images=args.max_train_images,
+                authorization=authorizations[(dataset_name, category)],
+                validation_authorization=validation_authorizations[
+                    (dataset_name, category)
+                ],
             )
         else:
-            model.fit(data.train_dataloader(), data.val_dataloader())
+            model.fit(
+                data.train_dataloader(),
+                data.val_dataloader(),
+                authorization=authorizations[(dataset_name, category)],
+                validation_authorization=validation_authorizations[
+                    (dataset_name, category)
+                ],
+            )
         if device.type == "cuda":
             torch.cuda.synchronize(device)
             training_peak_memory_bytes = int(torch.cuda.max_memory_allocated(device))
         else:
             training_peak_memory_bytes = None
 
-        validation = _collect(model, data.val_dataloader(), device)
-        val = validation[category]
-        image_threshold = select_threshold(
-            val["labels"],
-            val["scores"],
-            quantile=float(config.get("threshold_quantile", 0.995)),
-        )
-        pixel_values = np.concatenate(
-            [np.asarray(item).reshape(-1) for item in val["maps"]]
-        )
-        pixel_threshold = select_threshold(
-            [0] * len(pixel_values),
-            pixel_values,
-            quantile=float(config.get("threshold_quantile", 0.995)),
-        )
         model.save_checkpoint(
             target,
             category=category,
             dataset=dataset_name,
-            image_threshold=image_threshold,
-            pixel_threshold=pixel_threshold,
-            threshold_source="normal validation quantile",
+            governance_decisions={
+                "training": authorizations[(dataset_name, category)].decision_trace(),
+                "validation": validation_authorizations[
+                    (dataset_name, category)
+                ].decision_trace(),
+            },
         )
         summary_path = target.with_name("training_metadata.json")
-        summary_path.write_text(
-            json.dumps(
-                {
-                    "model": model.metadata(),
-                    "dataset": dataset_name,
-                    "category": category,
-                    "training_samples": len(data.split_records["train"]),
-                    "validation_samples": len(data.split_records["validation"]),
-                    "test_samples_not_used_during_fit": len(data.split_records["test"]),
-                    "image_threshold": image_threshold,
-                    "pixel_threshold": pixel_threshold,
-                    "threshold_source": "normal validation quantile",
-                    "training_peak_memory_bytes": training_peak_memory_bytes,
-                    "checkpoint": str(target.relative_to(project_root))
-                    if target.is_relative_to(project_root)
-                    else target.name,
-                    "training_duration_seconds": time.perf_counter() - training_started,
-                },
-                indent=2,
-                default=str,
+        training_metadata = {
+            "model": model.metadata(),
+            "dataset": dataset_name,
+            "category": category,
+            "training_samples": len(data.split_records["train"]),
+            "validation_samples": len(data.split_records["validation"]),
+            "test_records_inventory_only": sum(
+                record.split == "test" for record in data.inventory_only_records
             ),
-            encoding="utf-8",
-        )
+            "test_samples_materialized_during_fit": 0,
+            "thresholds": None,
+            "threshold_source": None,
+            "training_peak_memory_bytes": training_peak_memory_bytes,
+            "execution_device": canonical_torch_device(device),
+            "checkpoint": str(target.relative_to(project_root))
+            if target.is_relative_to(project_root)
+            else target.name,
+            "training_duration_seconds": time.perf_counter() - training_started,
+        }
+        if model_name == "padim" and model.diagnostics_enabled:
+            training_metadata["padim_diagnostics"] = {
+                "fit": cast(Any, model).diagnostics_snapshot(),
+                "validation_per_image": [],
+            }
+        if (
+            model_name == "patchcore"
+            and isinstance(model, PatchCore)
+            and model.diagnostics_enabled
+        ):
+            training_metadata["patchcore_diagnostics"] = {
+                **model.diagnostics_snapshot(),
+                "validation_per_image": [],
+            }
+        if model_name == "patchcore" and model.diagnostics_enabled:
+            summary_text = serialize_diagnostic_json(training_metadata)
+        elif (
+            model_name == "efficientad"
+            and isinstance(model, EfficientAD)
+            and model.diagnostics_enabled
+        ):
+            training_metadata["efficientad_diagnostics"] = {
+                **model.diagnostics_snapshot(),
+                "validation_per_image": [],
+            }
+            summary_text = serialize_efficientad_diagnostics(training_metadata)
+        else:
+            summary_text = json.dumps(training_metadata, indent=2, default=str)
+        summary_path.write_text(summary_text, encoding="utf-8")
+        if (
+            model_name == "efficientad"
+            and isinstance(model, EfficientAD)
+            and model.diagnostics_enabled
+        ):
+            model.export_diagnostics(target.with_name("efficientad_diagnostics.json"))
+            model.export_loss_history(target.with_name("efficientad_loss_history.json"))
         print(f"Saved {model_name} {dataset_name}/{category} checkpoint: {target}")
 
 

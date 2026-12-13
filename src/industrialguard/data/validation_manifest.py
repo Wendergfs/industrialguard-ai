@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import math
 import os
 import re
 import tarfile
+import tempfile
 import zipfile
 from dataclasses import dataclass
 from datetime import date
@@ -1047,10 +1049,13 @@ def validate_validation_manifest(
     policy: Literal["structural", "supervised"] = "structural",
     source_datasets: set[str] | None = None,
     provenance_metadata: str | Path | None = None,
+    require_anomalous_samples: bool = True,
 ) -> ValidationManifestReport:
     """Validate structure; supervised policy also requires verified provenance."""
     if policy not in {"structural", "supervised"}:
         raise ValueError("policy must be 'structural' or 'supervised'")
+    if type(require_anomalous_samples) is not bool:
+        raise ValueError("require_anomalous_samples must be a boolean")
     manifest_path, root_path = Path(manifest).resolve(), Path(root).resolve()
     errors: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
@@ -1511,7 +1516,7 @@ def validate_validation_manifest(
                     message=f"Category {category!r} has no valid normal samples.",
                 )
             )
-        if not any(r.label == 1 for r in subset):
+        if require_anomalous_samples and not any(r.label == 1 for r in subset):
             errors.append(
                 _issue(
                     "missing_anomalous_samples",
@@ -1658,7 +1663,7 @@ def validate_validation_manifest(
 
 
 class ValidationManifestDataset(Dataset):
-    """Load validated calibration records; roots must remain immutable after audit."""
+    """Load calibration records bound to both Phase 7 and Phase 9 capabilities."""
 
     def __init__(
         self,
@@ -1669,8 +1674,24 @@ class ValidationManifestDataset(Dataset):
         categories: set[str] | None = None,
         dataset_config: str | Path | None = None,
         policy: Literal["structural", "supervised"] = "structural",
+        authorization=None,
+        require_anomalous_samples: bool = True,
     ) -> None:
+        from .governance_enforcement import ExecutionAuthorization
+
+        if (
+            not isinstance(authorization, ExecutionAuthorization)
+            or not authorization.is_validated
+        ):
+            raise PermissionError(
+                "ValidationManifestDataset requires validator-issued governance authorization"
+            )
+        if authorization.usage not in {"calibration", "synthetic_test"}:
+            raise PermissionError(
+                "Validation manifest data requires calibration authorization"
+            )
         self.manifest_path, self.root = Path(manifest).resolve(), Path(root).resolve()
+        self.authorization = authorization
         self.transform: PairedTransform = evaluation_transform(image_size)
         self.validation_report = validate_validation_manifest(
             self.manifest_path,
@@ -1678,12 +1699,45 @@ class ValidationManifestDataset(Dataset):
             categories=categories,
             dataset_config=dataset_config,
             policy=policy,
+            require_anomalous_samples=require_anomalous_samples,
         )
         if not self.validation_report.valid:
             raise ValidationManifestError(self.validation_report)
         self.records = self.validation_report.records
         self.data_sha256 = self.validation_report.data_sha256
         self.categories = sorted({record.category for record in self.records})
+        self._authorized_records = {}
+        if authorization.usage == "synthetic_test":
+            temp_root = Path(tempfile.gettempdir()).resolve()
+            if not self.root.is_relative_to(temp_root):
+                raise PermissionError(
+                    "Synthetic test authorization only permits temporary fixture roots"
+                )
+        else:
+            for record in self.records:
+                image_ref = record.image_path.relative_to(self.root).as_posix()
+                bound = authorization.authorized_record(
+                    category=record.category,
+                    image_ref=image_ref,
+                    usage_role="CALIBRATION",
+                )
+                if (
+                    bound.get("dataset_id") != record.dataset
+                    or bound.get("sample_id") != record.sample_id
+                    or bound.get("label") != record.label
+                    or bound.get("image_sha256") != record.image_sha256
+                    or bound.get("mask_ref")
+                    != (
+                        record.mask_path.relative_to(self.root).as_posix()
+                        if record.mask_path
+                        else None
+                    )
+                    or bound.get("mask_sha256") != record.mask_sha256
+                ):
+                    raise PermissionError(
+                        "Phase 7 calibration record differs from its Phase 9 governance binding"
+                    )
+                self._authorized_records[record.sample_id] = bound
 
     def __len__(self) -> int:
         return len(self.records)
@@ -1693,21 +1747,15 @@ class ValidationManifestDataset(Dataset):
         path: Path,
         identity: tuple[int, int, int, int] | None,
         expected_sha256: str | None,
+        *,
+        record: ValidationRecord,
+        kind: Literal["image", "mask"],
     ) -> Image.Image:
         if identity is None or not expected_sha256:
             raise RuntimeError(
                 "Validation file identity changed after manifest validation"
             )
-        try:
-            current_sha256, current_identity = _stable_file_sha256(path)
-        except OSError as exc:
-            raise RuntimeError(
-                "Validation file changed after manifest validation"
-            ) from exc
-        if current_identity != identity or current_sha256 != expected_sha256:
-            raise RuntimeError(
-                "Validation file content changed after manifest validation"
-            )
+        self.authorization.verify_current()
         try:
             if not os.path.commonpath(
                 (str(self.root), str(path.resolve(strict=True)))
@@ -1717,8 +1765,7 @@ class ValidationManifestDataset(Dataset):
             raise RuntimeError(
                 "Validation file path changed after manifest validation"
             ) from exc
-        stream = path.open("rb")
-        try:
+        with path.open("rb") as stream:
             opened = os.fstat(stream.fileno())
             observed = (
                 int(opened.st_dev),
@@ -1730,23 +1777,57 @@ class ValidationManifestDataset(Dataset):
                 raise RuntimeError(
                     "Validation file identity changed before consumption"
                 )
-            image = Image.open(stream)
-            image.load()
-            return image.copy()
-        finally:
-            stream.close()
+            payload = stream.read()
+            after = os.fstat(stream.fileno())
+            if (
+                after.st_dev,
+                after.st_ino,
+                after.st_size,
+                after.st_mtime_ns,
+            ) != observed:
+                raise RuntimeError("Validation file changed while being read")
+        if hashlib.sha256(payload).hexdigest() != expected_sha256:
+            raise RuntimeError(
+                "Validation file content changed after manifest validation"
+            )
+        if self.authorization.usage != "synthetic_test":
+            self.authorization.verify_payload(
+                self._authorized_records[record.sample_id], payload, kind=kind
+            )
+        image = Image.open(io.BytesIO(payload))
+        image.load()
+        return image.copy()
 
     def __getitem__(self, index: int) -> dict[str, object]:
+        try:
+            if (
+                self.validation_report.manifest_file_sha256 is None
+                or _sha256(self.manifest_path)
+                != self.validation_report.manifest_file_sha256
+            ):
+                raise RuntimeError("Validation manifest changed after validation")
+        except OSError as exc:
+            raise RuntimeError(
+                "Validation manifest disappeared after validation"
+            ) from exc
         record = self.records[index]
         image = self._open_checked(
-            record.image_path, record.image_identity, record.image_sha256
+            record.image_path,
+            record.image_identity,
+            record.image_sha256,
+            record=record,
+            kind="image",
         ).convert("RGB")
         mask = (
             Image.new("L", image.size, 0)
             if record.mask_path is None
             else mask_to_l(
                 self._open_checked(
-                    record.mask_path, record.mask_identity, record.mask_sha256
+                    record.mask_path,
+                    record.mask_identity,
+                    record.mask_sha256,
+                    record=record,
+                    kind="mask",
                 )
             )
         )
@@ -1768,11 +1849,22 @@ class ValidationManifestDataset(Dataset):
 class ValidatedCalibrationInput:
     """Capability object issued only after complete supervised preflight."""
 
-    def __init__(self, report: ValidationManifestReport, image_size, token) -> None:
+    def __init__(
+        self, report: ValidationManifestReport, image_size, token, authorization=None
+    ) -> None:
         if token is not _CALIBRATION_INPUT_TOKEN:
             raise TypeError("Use create_validated_calibration_input()")
         if not report.valid or not report.calibration_eligible:
             raise ValidationManifestError(report)
+        from .governance_enforcement import ExecutionAuthorization
+
+        if (
+            not isinstance(authorization, ExecutionAuthorization)
+            or not authorization.is_validated
+        ):
+            raise PermissionError(
+                "ValidatedCalibrationInput requires validator-issued governance authorization"
+            )
         self.__token = token
         self.__root = Path(report.root).resolve()
         self.__dataset = ValidationManifestDataset.__new__(ValidationManifestDataset)
@@ -1785,6 +1877,41 @@ class ValidatedCalibrationInput:
         self.__dataset.categories = sorted(
             {record.category for record in report.records}
         )
+        self.__dataset.authorization = authorization
+        self.__dataset._authorized_records = {}
+        if authorization.usage == "synthetic_test":
+            if not self.__root.is_relative_to(Path(tempfile.gettempdir()).resolve()):
+                raise PermissionError(
+                    "Synthetic test authorization only permits temporary fixture roots"
+                )
+        else:
+            if authorization.usage != "calibration":
+                raise PermissionError(
+                    "ValidatedCalibrationInput requires calibration authorization"
+                )
+            for record in report.records:
+                image_ref = record.image_path.relative_to(self.__root).as_posix()
+                bound = authorization.authorized_record(
+                    category=record.category,
+                    image_ref=image_ref,
+                    usage_role="CALIBRATION",
+                )
+                if (
+                    bound.get("sample_id") != record.sample_id
+                    or bound.get("image_sha256") != record.image_sha256
+                    or bound.get("label") != record.label
+                    or bound.get("mask_sha256") != record.mask_sha256
+                    or bound.get("mask_ref")
+                    != (
+                        record.mask_path.relative_to(self.__root).as_posix()
+                        if record.mask_path
+                        else None
+                    )
+                ):
+                    raise PermissionError(
+                        "Validated calibration record differs from the governance manifest"
+                    )
+                self.__dataset._authorized_records[record.sample_id] = bound
         self.__snapshots = report.snapshot_files
         self.__report_data_sha256 = report.data_sha256
         self.__report_metadata_sha256 = report.provenance_metadata_sha256
@@ -1853,8 +1980,18 @@ def create_validated_calibration_input(
     source_datasets: set[str],
     dataset_config: str | Path | None = None,
     image_size: int | tuple[int, int] = 256,
+    authorization=None,
 ) -> ValidatedCalibrationInput:
     """Run all supervised checks and issue the only F1-capable input type."""
+    from .governance_enforcement import ExecutionAuthorization
+
+    if (
+        not isinstance(authorization, ExecutionAuthorization)
+        or not authorization.is_validated
+    ):
+        raise PermissionError(
+            "Supervised calibration requires validator-issued governance authorization"
+        )
     report = validate_validation_manifest(
         manifest,
         root,
@@ -1866,4 +2003,6 @@ def create_validated_calibration_input(
     )
     if not report.valid or not report.calibration_eligible:
         raise ValidationManifestError(report)
-    return ValidatedCalibrationInput(report, image_size, _CALIBRATION_INPUT_TOKEN)
+    return ValidatedCalibrationInput(
+        report, image_size, _CALIBRATION_INPUT_TOKEN, authorization
+    )

@@ -19,6 +19,7 @@ from industrialguard.data.validation_manifest import (
     create_validated_calibration_input,
     validate_validation_manifest,
 )
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 BASE_FIELDS = (
     "sample_id",
@@ -246,6 +247,7 @@ def prepared_calibration_fixture(root):
         source_datasets={"mpdd"},
         dataset_config=config,
         image_size=16,
+        authorization=issue_synthetic_test_authorization(),
     )
     return rows, manifest, metadata, metadata_rows, config, calibration
 
@@ -253,7 +255,12 @@ def prepared_calibration_fixture(root):
 def test_valid_manifest_loads_images_masks_and_structured_report(tmp_path):
     manifest = write_manifest(tmp_path, valid_rows(tmp_path))
     report = validate_validation_manifest(manifest, tmp_path)
-    dataset = ValidationManifestDataset(manifest, tmp_path, image_size=16)
+    dataset = ValidationManifestDataset(
+        manifest,
+        tmp_path,
+        image_size=16,
+        authorization=issue_synthetic_test_authorization(),
+    )
 
     normal, anomalous = dataset[0], dataset[1]
     assert report.valid
@@ -276,7 +283,10 @@ def test_empty_normal_mask_path_is_allowed(tmp_path):
     rows[0]["mask_path"] = ""
     report = validate_validation_manifest(write_manifest(tmp_path, rows), tmp_path)
     dataset = ValidationManifestDataset(
-        write_manifest(tmp_path, rows), tmp_path, image_size=16
+        write_manifest(tmp_path, rows),
+        tmp_path,
+        image_size=16,
+        authorization=issue_synthetic_test_authorization(),
     )
     assert report.valid
     assert dataset[0]["mask_path"] == ""
@@ -393,12 +403,17 @@ def test_dataset_raises_with_structured_report_and_category_filter(tmp_path):
     rows = valid_rows(tmp_path)
     manifest = write_manifest(tmp_path, rows)
     with pytest.raises(ValidationManifestError) as caught:
-        ValidationManifestDataset(manifest, tmp_path, categories={"bottle"})
+        ValidationManifestDataset(
+            manifest,
+            tmp_path,
+            categories={"bottle"},
+            authorization=issue_synthetic_test_authorization(),
+        )
     assert "no_selected_category" in error_codes(caught.value.report)
     assert caught.value.report.as_dict()["valid"] is False
 
 
-def test_phase8_benchmark_rejects_external_manifest_before_mlflow_or_model_execution(
+def test_phase8_benchmark_requires_governance_manifest_before_execution(
     tmp_path,
 ):
     manifest = write_manifest(
@@ -429,7 +444,7 @@ def test_phase8_benchmark_rejects_external_manifest_before_mlflow_or_model_execu
     )
     assert result.returncode == 2
     assert (
-        "Phase 8 uses only the deterministic normal validation split" in result.stderr
+        "the following arguments are required: --governance-manifest" in result.stderr
     )
 
 
@@ -457,7 +472,7 @@ def test_phase8_benchmark_rejects_supervised_f1_threshold(tmp_path):
     assert "invalid choice" in result.stderr
 
 
-def test_evaluate_cli_rejects_invalid_provenance_before_model_loading(tmp_path):
+def test_evaluate_cli_requires_governance_manifest_before_model_loading(tmp_path):
     rows = valid_rows(tmp_path)
     rows[0]["partition"] = rows[1]["partition"] = "validation"
     manifest = write_manifest(tmp_path, rows, BASE_FIELDS + ("partition",))
@@ -499,8 +514,9 @@ def test_evaluate_cli_rejects_invalid_provenance_before_model_loading(tmp_path):
         check=False,
     )
     assert result.returncode == 2
-    assert "Invalid supervised calibration manifest" in result.stderr
-    assert "provenance_metadata_invalid" in result.stderr
+    assert (
+        "the following arguments are required: --governance-manifest" in result.stderr
+    )
 
 
 def test_duplicate_content_and_cross_partition_content_are_rejected(tmp_path):

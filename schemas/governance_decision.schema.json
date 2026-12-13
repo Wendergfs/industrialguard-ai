@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "industrialguard.governance_decision/1.0",
+  "title": "IndustrialGuard deterministic governance decision trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_name", "schema_version", "decision_id", "policy_version", "dataset_id", "dataset_version", "manifest_fingerprint", "split_fingerprint", "requested_operation", "authorization_scope", "checks", "evidence", "warnings", "blocking_reasons", "remediation", "issued_at_ns"],
+  "properties": {
+    "schema_name": {"const": "industrialguard.governance_decision"},
+    "schema_version": {"const": "1.0"},
+    "decision_id": {"$ref": "#/$defs/sha256"},
+    "policy_version": {"type": "string", "minLength": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_version": {"type": "string", "minLength": 1},
+    "manifest_fingerprint": {"$ref": "#/$defs/sha256"},
+    "split_fingerprint": {"$ref": "#/$defs/sha256"},
+    "requested_operation": {"enum": ["training", "validation", "calibration", "benchmark", "final_evaluation", "commercial"]},
+    "authorization_scope": {"type": "object", "additionalProperties": false, "required": ["categories", "roles"], "properties": {"categories": {"type": "array", "items": {"type": "string"}}, "roles": {"type": "array", "items": {"type": "string"}}}},
+    "checks": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "evidence": {"type": "array", "items": {"type": "object"}},
+    "warnings": {"type": "array"},
+    "blocking_reasons": {"type": "array", "items": {"type": "string"}},
+    "remediation": {"type": "array", "items": {"type": "string"}},
+    "issued_at_ns": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

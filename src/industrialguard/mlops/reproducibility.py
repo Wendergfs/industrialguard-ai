@@ -8,6 +8,16 @@ import numpy as np
 import torch
 
 
+def canonical_torch_device(device: str | torch.device) -> str:
+    """Return the concrete device used, including the active CUDA ordinal."""
+    selected = torch.device(device)
+    if selected.type == "cuda" and selected.index is None:
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA device was selected but CUDA is unavailable")
+        return f"cuda:{torch.cuda.current_device()}"
+    return str(selected)
+
+
 def seed_everything(seed: int) -> None:
     """Seed supported RNGs and request deterministic cuDNN behavior."""
     random.seed(seed)

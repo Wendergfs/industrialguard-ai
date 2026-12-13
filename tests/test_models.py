@@ -1,3 +1,4 @@
+from tests.governance_fixtures import issue_synthetic_test_authorization
 import pytest
 import torch
 from torch import nn
@@ -64,7 +65,7 @@ def normal_batches(count=4, size=64):
     ],
 )
 def test_models_fit_predict_and_checkpoint_cpu(tmp_path, model):
-    model.fit(normal_batches())
+    model.fit(normal_batches(), authorization=issue_synthetic_test_authorization())
     output = model.predict(torch.randn(2, 3, 64, 64))
     assert isinstance(output, AnomalyOutput)
     assert output.anomaly_map.shape == (2, 1, 64, 64)
@@ -74,6 +75,15 @@ def test_models_fit_predict_and_checkpoint_cpu(tmp_path, model):
     assert output.anomaly_map.device.type == "cpu"
     checkpoint = tmp_path / f"{model.model_name}.pt"
     model.save_checkpoint(checkpoint)
+    checkpoint_payload = torch.load(checkpoint, weights_only=True)
+    assert (
+        checkpoint_payload["industrialguard_checkpoint_metadata"]["schema_name"]
+        == "industrialguard.checkpoint_metadata"
+    )
+    assert (
+        checkpoint_payload["industrialguard_checkpoint_metadata"]["model_name"]
+        == model.model_name
+    )
     restored_config = {
         key: value for key, value in model.model_config.items() if key != "backbone"
     }
@@ -81,6 +91,37 @@ def test_models_fit_predict_and_checkpoint_cpu(tmp_path, model):
     restored.load_state(checkpoint)
     restored_output = restored.predict(torch.randn(1, 3, 64, 64))
     assert restored_output.anomaly_map.shape == (1, 1, 64, 64)
+
+
+def test_padim_checkpoint_rejects_invalid_gaussian_shapes_before_mutation(tmp_path):
+    torch.manual_seed(91)
+    fitted = PaDiM(
+        backbone=TinyBackbone(),
+        feature_dim=4,
+        pretrained=False,
+        smoothing_sigma=0.0,
+    ).fit(
+        normal_batches(count=2, size=32),
+        authorization=issue_synthetic_test_authorization(),
+    )
+    checkpoint = tmp_path / "bad-padim-shape.pt"
+    fitted.save_checkpoint(checkpoint)
+    payload = torch.load(checkpoint, weights_only=True)
+    payload["state_dict"]["mean"] = torch.ones(2, 1)
+    torch.save(payload, checkpoint)
+
+    target = PaDiM(
+        backbone=TinyBackbone(),
+        feature_dim=4,
+        pretrained=False,
+        smoothing_sigma=0.0,
+    )
+    before = {name: value.clone() for name, value in target.state_dict().items()}
+    with pytest.raises(ValueError, match="Gaussian buffer dimensions"):
+        target.load_state(checkpoint)
+    assert all(
+        torch.equal(before[name], value) for name, value in target.state_dict().items()
+    )
 
 
 def test_registry_and_deterministic_coreset():
@@ -124,6 +165,40 @@ def test_metric_values_thresholds_and_one_class_handling():
     assert set(summaries) == {"mpdd", "mvtec"}
 
 
+def test_metrics_match_known_ranking_and_confusion_arrays():
+    ranking = ranking_metrics([1, 0, 1], [0.9, 0.8, 0.7])
+    assert ranking["auroc"] == pytest.approx(0.5)
+    assert ranking["average_precision"] == pytest.approx(5 / 6)
+    confusion = segmentation_metrics([1, 1, 0, 0], [0.9, 0.4, 0.8, 0.2], threshold=0.5)
+    assert {key: confusion[key] for key in ("tp", "fp", "fn", "tn")} == {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "tn": 1,
+    }
+    assert confusion["precision"] == pytest.approx(0.5)
+    assert confusion["recall"] == pytest.approx(0.5)
+    assert confusion["dice"] == pytest.approx(0.5)
+    assert confusion["iou"] == pytest.approx(1 / 3)
+
+
+def test_empty_pixel_masks_and_undefined_metrics_are_explicit():
+    assert ranking_metrics([0, 0], [0.2, 0.3]) == {
+        "auroc": None,
+        "average_precision": None,
+    }
+    empty = segmentation_metrics([0, 0, 0], [0.1, 0.2, 0.3], threshold=0.5)
+    assert empty["tp"] == 0
+    assert empty["fp"] == 0
+    assert empty["fn"] == 0
+    assert empty["tn"] == 3
+    assert empty["precision"] is None
+    assert empty["recall"] is None
+    assert empty["dice"] is None
+    assert empty["iou"] is None
+    assert au_pro([[0, 0], [0, 0]], [[0.1, 0.2], [0.3, 0.4]]) is None
+
+
 def test_efficientad_upstream_architecture_maps_on_cpu():
     pytest.importorskip("anomalib.models.image.efficient_ad.torch_model")
     from industrialguard.models.efficientad import EfficientAD
@@ -139,4 +214,4 @@ def test_efficientad_upstream_architecture_maps_on_cpu():
     assert torch.isfinite(teacher_student_map).all()
     assert torch.isfinite(student_autoencoder_map).all()
     with pytest.raises(ValueError, match="penalty_loader"):
-        model.fit([], [])
+        model.fit([], [], authorization=issue_synthetic_test_authorization())

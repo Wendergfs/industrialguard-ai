@@ -5,9 +5,222 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import os
+import re
 import urllib.parse
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping, MutableMapping
+from urllib.parse import urlsplit
+
+MLFLOW_BACKEND_ENV = "INDUSTRIALGUARD_MLFLOW_BACKEND"
+DAGSHUB_TRACKING_URI_ENV = "MLFLOW_TRACKING_URI"
+DAGSHUB_USERNAME_ENV = "MLFLOW_TRACKING_USERNAME"
+DAGSHUB_PASSWORD_ENV = "MLFLOW_TRACKING_PASSWORD"
+TEAM_MEMBER_ENV = "INDUSTRIALGUARD_TEAM_MEMBER"
+DAGSHUB_TRACKING_URI = "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
+PHASE8_EXPERIMENT_NAME = "IndustrialGuard-Phase8-Multi-Category-Benchmark"
+
+
+def select_mlflow_backend(environ: Mapping[str, str] | None = None) -> str:
+    """Select local tracking by default or validate explicit backend selection."""
+    environment = os.environ if environ is None else environ
+    backend = environment.get(MLFLOW_BACKEND_ENV, "local").strip().lower()
+    if backend not in {"local", "dagshub"}:
+        raise ValueError(f"{MLFLOW_BACKEND_ENV} must be either 'local' or 'dagshub'")
+    return backend
+
+
+def _validate_dagshub_environment(environ: Mapping[str, str]) -> str:
+    required = (
+        DAGSHUB_TRACKING_URI_ENV,
+        DAGSHUB_USERNAME_ENV,
+        DAGSHUB_PASSWORD_ENV,
+    )
+    missing = [name for name in required if not environ.get(name, "").strip()]
+    if missing:
+        raise ValueError(
+            "DagsHub MLflow configuration is incomplete; set: " + ", ".join(missing)
+        )
+    if environ.get("MLFLOW_TRACKING_TOKEN", "").strip():
+        raise ValueError(
+            "Unset MLFLOW_TRACKING_TOKEN; use the required DagsHub username/token pair"
+        )
+    if environ.get("MLFLOW_TRACKING_INSECURE_TLS", "").strip().lower() == "true":
+        raise ValueError("MLFLOW_TRACKING_INSECURE_TLS must not be enabled")
+    uri = environ[DAGSHUB_TRACKING_URI_ENV].strip()
+    try:
+        parsed = urlsplit(uri)
+        valid = (
+            parsed.scheme == "https"
+            and parsed.hostname == "dagshub.com"
+            and parsed.path == "/Wendergfs/industrialguard-ai.mlflow"
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port is None
+            and not parsed.query
+            and not parsed.fragment
+        )
+    except ValueError:
+        valid = False
+    if not valid or uri != DAGSHUB_TRACKING_URI:
+        raise ValueError(
+            "MLFLOW_TRACKING_URI must be the configured HTTPS DagsHub endpoint: "
+            f"{DAGSHUB_TRACKING_URI}"
+        )
+    return uri
+
+
+def _validate_dagshub_artifact_uri(artifact_uri: Any) -> str:
+    """Accept only DagsHub's server-managed MLflow artifact proxy URI."""
+    if not isinstance(artifact_uri, str):
+        raise RuntimeError("Remote experiment has no valid artifact URI")
+    parsed = urlsplit(artifact_uri)
+    if (
+        parsed.scheme != "mlflow-artifacts"
+        or parsed.netloc
+        or not parsed.path.strip("/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise RuntimeError(
+            "Remote experiment artifact URI is not DagsHub-managed; refusing to log artifacts"
+        )
+    return artifact_uri
+
+
+def redact_mlflow_text(text: str, environ: Mapping[str, str] | None = None) -> str:
+    """Remove configured authentication values and common auth header forms."""
+    environment = os.environ if environ is None else environ
+    for name in (
+        DAGSHUB_USERNAME_ENV,
+        DAGSHUB_PASSWORD_ENV,
+        "MLFLOW_TRACKING_TOKEN",
+    ):
+        value = environment.get(name, "")
+        if value:
+            text = text.replace(value, "<redacted>")
+    message = re.sub(
+        r"(?i)(?:ya29\.|GOCSPX-|1//)[A-Za-z0-9_./+=-]{12,}",
+        "<redacted>",
+        text,
+    )
+    message = re.sub(
+        r"(?i)(authorization\s*[:=]\s*(?:basic|bearer)\s+)[^\s,]+",
+        r"\1<redacted>",
+        message,
+    )
+    message = re.sub(
+        r"(?i)(https?://)[^/@\s:]+:[^/@\s]+@",
+        r"\1<redacted>@",
+        message,
+    )
+    return message
+
+
+def redact_mlflow_error(
+    error: BaseException, environ: Mapping[str, str] | None = None
+) -> str:
+    """Return an MLflow error summary with configured auth values removed."""
+    return redact_mlflow_text(f"{type(error).__name__}: {error}", environ=environ)
+
+
+def configure_mlflow_backend(
+    project_root: Path,
+    mlflow_module=None,
+    *,
+    experiment_name: str = PHASE8_EXPERIMENT_NAME,
+    backend: str | None = None,
+    initialize_remote_experiment: bool = False,
+    environ: MutableMapping[str, str] | None = None,
+) -> str:
+    """Configure local SQLite or the explicit shared DagsHub tracking backend.
+
+    Remote experiment creation is opt-in. Existing remote experiments must use
+    the server-managed ``mlflow-artifacts:/`` storage URI.
+    """
+    environment = os.environ if environ is None else environ
+    selected = select_mlflow_backend(environment) if backend is None else backend
+    if selected not in {"local", "dagshub"}:
+        raise ValueError("MLflow backend must be either 'local' or 'dagshub'")
+    if selected == "local":
+        if initialize_remote_experiment:
+            raise ValueError(
+                "--initialize-remote-experiment is valid only with the DagsHub backend"
+            )
+        uri = configure_local_mlflow(
+            project_root,
+            mlflow_module,
+            experiment_name=experiment_name,
+        )
+        environment[DAGSHUB_TRACKING_URI_ENV] = uri
+        environment["MLFLOW_EXPERIMENT_NAME"] = experiment_name
+        environment.pop("MLFLOW_EXPERIMENT_ID", None)
+        return uri
+
+    uri = _validate_dagshub_environment(environment)
+    configured_name = environment.get("MLFLOW_EXPERIMENT_NAME", "").strip()
+    if configured_name and configured_name != experiment_name:
+        raise ValueError(
+            "MLFLOW_EXPERIMENT_NAME conflicts with the configured shared experiment"
+        )
+    if mlflow_module is None:
+        mlflow_module = importlib.import_module("mlflow")
+    mlflow_module.set_tracking_uri(uri)
+    set_registry_uri = getattr(mlflow_module, "set_registry_uri", None)
+    if callable(set_registry_uri):
+        set_registry_uri(uri)
+
+    try:
+        experiment = mlflow_module.get_experiment_by_name(experiment_name)
+    except Exception as exc:
+        raise RuntimeError(
+            "DagsHub MLflow preflight failed before run creation "
+            f"({type(exc).__name__}); check network access and account permission. "
+            "Credentials were omitted."
+        ) from None
+    if experiment is None:
+        if not initialize_remote_experiment:
+            raise RuntimeError(
+                "Shared DagsHub experiment does not exist. Create it through "
+                "the explicit --initialize-remote-experiment path."
+            )
+        try:
+            mlflow_module.create_experiment(experiment_name)
+            experiment = mlflow_module.get_experiment_by_name(experiment_name)
+        except Exception as exc:
+            raise RuntimeError(
+                "DagsHub experiment initialization failed before run creation "
+                f"({type(exc).__name__}); credentials were omitted."
+            ) from None
+    if experiment is None or not getattr(experiment, "experiment_id", None):
+        raise RuntimeError("DagsHub did not return the initialized experiment")
+    configured_id = environment.get("MLFLOW_EXPERIMENT_ID", "").strip()
+    if configured_id and configured_id != str(experiment.experiment_id):
+        raise ValueError(
+            "MLFLOW_EXPERIMENT_ID conflicts with the configured shared experiment"
+        )
+    _validate_dagshub_artifact_uri(getattr(experiment, "artifact_location", None))
+    try:
+        mlflow_module.set_experiment(experiment_id=experiment.experiment_id)
+    except Exception as exc:
+        raise RuntimeError(
+            "DagsHub experiment selection failed before run creation "
+            f"({type(exc).__name__}); credentials were omitted."
+        ) from None
+    environment["MLFLOW_EXPERIMENT_ID"] = str(experiment.experiment_id)
+    environment["MLFLOW_EXPERIMENT_NAME"] = experiment_name
+    return uri
+
+
+def team_member_tag(environ: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Return an optional safe, non-secret team member tag."""
+    environment = os.environ if environ is None else environ
+    member = environment.get(TEAM_MEMBER_ENV, "").strip()
+    if not member:
+        return {}
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}", member):
+        raise ValueError(f"{TEAM_MEMBER_ENV} must be a short non-secret identifier")
+    return {"team_member": member}
 
 
 def canonical_json(value: Any) -> str:
@@ -176,9 +389,20 @@ def benchmark_run_parameters(
         "input_resolution": int(config["image_size"]),
         "batch_size": int(config["batch_size"]),
         "threshold_method": str(config["threshold_method"]),
+        "requested_device": str(config.get("device", "auto")),
+        "diagnostic_policy": str(config.get("diagnostic_policy", "representative")),
+        "validation_fraction": float(config.get("validation_fraction", 0.1)),
+        "export_manifest_schema_version": 1,
         "config_sha256": config_sha256,
         "hyperparameters": canonical_json(config.get("hyperparameters", {}))[:450],
+        "preprocessing": canonical_json(config.get("preprocessing", {}))[:450],
     }
+    if config["threshold_method"] == "normal_quantile":
+        parameters["threshold_quantile"] = float(
+            config.get("threshold_quantile", 0.995)
+        )
+    elif config["threshold_method"] == "mad":
+        parameters["mad_multiplier"] = float(config.get("mad_multiplier", 3.5))
     observed = {
         "training_samples": training_samples,
         "validation_samples": validation_samples,

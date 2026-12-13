@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "industrialguard.governance_evidence/1.0",
+  "title": "IndustrialGuard local governance evidence record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_name", "schema_version", "evidence_id", "evidence_type", "subject_dataset", "subject_sample", "source_type", "source_ref", "content_sha256", "verification_method", "verification_status", "verified_at", "verifier", "related_decision"],
+  "properties": {
+    "schema_name": {"const": "industrialguard.governance_evidence"},
+    "schema_version": {"const": "1.0"},
+    "evidence_id": {"type": "string", "minLength": 1},
+    "evidence_type": {"enum": ["dataset_origin", "license", "ownership", "collection_methodology", "sample_identity", "historical_exposure", "quarantine_release", "holdout_independence", "annotation_review", "split_membership", "manifest_integrity", "commercial_authorization"]},
+    "subject_dataset": {"type": "string", "minLength": 1},
+    "subject_sample": {"type": ["string", "null"]},
+    "source_type": {"enum": ["local_file", "remote_reference", "external_statement"]},
+    "source_ref": {"type": "string", "minLength": 1},
+    "content_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "verification_method": {"enum": ["local_sha256", "unverified_remote", "trusted_signature"]},
+    "verification_status": {"enum": ["UNVERIFIED", "INTEGRITY_VERIFIED"]},
+    "verified_at": {"type": ["string", "null"], "format": "date-time"},
+    "verifier": {"type": ["string", "null"]},
+    "related_decision": {"type": "string", "minLength": 1}
+  }
+}

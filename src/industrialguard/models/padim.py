@@ -36,6 +36,7 @@ class PaDiM(BaseAnomalyModel):
         patch_batch_size: int = 256,
         smoothing_sigma: float = 2.0,
         seed: int = 42,
+        diagnostics_enabled: bool = False,
         device: str | torch.device = "cpu",
     ):
         super().__init__()
@@ -51,6 +52,11 @@ class PaDiM(BaseAnomalyModel):
         self.patch_batch_size = patch_batch_size
         self.smoothing_sigma = smoothing_sigma
         self.seed = seed
+        self.diagnostics_enabled = diagnostics_enabled
+        self._diagnostics: dict[str, Any] = {}
+        self._last_prediction_diagnostics: list[dict[str, float | list[int]]] | None = (
+            None
+        )
         self.register_buffer("projection_indices", torch.empty(0, dtype=torch.long))
         self.register_buffer("mean", torch.empty(0))
         self.register_buffer("precision", torch.empty(0))
@@ -63,7 +69,24 @@ class PaDiM(BaseAnomalyModel):
             "smoothing_sigma": smoothing_sigma,
             "seed": seed,
         }
+        if diagnostics_enabled:
+            self.model_config["diagnostics_enabled"] = True
         self.to(device)
+
+    @property
+    def last_prediction_diagnostics(
+        self,
+    ) -> list[dict[str, float | list[int]]] | None:
+        """Return scalar summaries for the most recent prediction batch only."""
+        return self._last_prediction_diagnostics
+
+    def diagnostics_snapshot(self) -> dict[str, Any]:
+        """Return JSON-friendly fit and latest-prediction diagnostics."""
+        return {
+            "enabled": self.diagnostics_enabled,
+            **self._diagnostics,
+            "last_prediction": self._last_prediction_diagnostics,
+        }
 
     def _features(self, images: torch.Tensor) -> torch.Tensor:
         output = self.backbone(images)
@@ -73,6 +96,19 @@ class PaDiM(BaseAnomalyModel):
 
     @torch.no_grad()
     def fit(self, train_loader, validation_loader=None, **kwargs) -> PaDiM:
+        authorization = kwargs.pop("authorization", None)
+        validation_authorization = kwargs.pop("validation_authorization", None)
+        phase12_scope = kwargs.pop("_phase12_scope", None)
+        if phase12_scope is None:
+            self._require_training_authorization(
+                train_loader, validation_loader, authorization, validation_authorization
+            )
+        else:
+            if authorization is not None or validation_authorization is not None:
+                raise PermissionError(
+                    "Phase 12 exploratory fitting cannot be combined with production capabilities"
+                )
+            phase12_scope.verify_loader(train_loader, role="TRAIN")
         del validation_loader
         max_train_images = kwargs.get("max_train_images")
         self.backbone.eval()
@@ -81,6 +117,10 @@ class PaDiM(BaseAnomalyModel):
         cross_sum = None
         with torch.no_grad():
             for batch in train_loader:
+                if phase12_scope is not None:
+                    phase12_scope.verify_batch(batch, usage_role="TRAIN")
+                elif authorization.usage != "synthetic_test":
+                    authorization.verify_batch(batch, usage_role="TRAIN")
                 images = _images(batch).to(self.device)
                 if (
                     isinstance(batch, dict)
@@ -105,6 +145,20 @@ class PaDiM(BaseAnomalyModel):
                     ]
                     self.projection_indices = indices.to(self.device)
                     self.feature_dim = selected_dim
+                if (
+                    self.diagnostics_enabled
+                    and "feature_extraction" not in self._diagnostics
+                ):
+                    self._diagnostics["feature_extraction"] = {
+                        "input_shape": [int(value) for value in images.shape[1:]],
+                        "feature_map_shape": [
+                            int(channels),
+                            int(height),
+                            int(width),
+                        ],
+                        "selected_feature_channels": self.projection_indices.cpu().tolist(),
+                        "feature_selection_seed": int(self.seed),
+                    }
                 patches = (
                     features[:, self.projection_indices]
                     .permute(0, 2, 3, 1)
@@ -137,14 +191,37 @@ class PaDiM(BaseAnomalyModel):
             .mean(dim=-1)
             .clamp_min(self.covariance_epsilon)
         )
-        covariance = (
-            covariance + (self.covariance_epsilon * scale)[:, None, None] * identity
-        )
+        regularization = self.covariance_epsilon * scale
+        if self.diagnostics_enabled:
+            covariance_diagonal = covariance.diagonal(dim1=-2, dim2=-1)
+            self._diagnostics["gaussian_model"] = {
+                "training_samples": int(total),
+                "covariance_locations": int(covariance.shape[0]),
+                "feature_dimension": int(self.feature_dim),
+                "covariance_epsilon": float(self.covariance_epsilon),
+                "diagonal_mean_before_regularization": float(
+                    covariance_diagonal.mean().item()
+                ),
+                "diagonal_min_before_regularization": float(
+                    covariance_diagonal.min().item()
+                ),
+                "diagonal_max_before_regularization": float(
+                    covariance_diagonal.max().item()
+                ),
+                "regularization_diagonal_mean": float(regularization.mean().item()),
+                "regularization_diagonal_min": float(regularization.min().item()),
+                "regularization_diagonal_max": float(regularization.max().item()),
+            }
+        covariance = covariance + regularization[:, None, None] * identity
         cholesky, info = torch.linalg.cholesky_ex(covariance)
+        jitter_attempts = 0
+        total_jitter_added = 0.0
         if torch.any(info):
             jitter = self.covariance_epsilon * 10
             for _ in range(5):
                 covariance = covariance + jitter * identity
+                jitter_attempts += 1
+                total_jitter_added += jitter
                 cholesky, info = torch.linalg.cholesky_ex(covariance)
                 if not torch.any(info):
                     break
@@ -153,12 +230,31 @@ class PaDiM(BaseAnomalyModel):
                 raise RuntimeError(
                     "PaDiM covariance remained non-positive-definite after regularization"
                 )
+        if self.diagnostics_enabled:
+            self._diagnostics["gaussian_model"].update(
+                jitter_attempts=int(jitter_attempts),
+                total_jitter_added=float(total_jitter_added),
+                cholesky_min_diagonal=float(
+                    cholesky.diagonal(dim1=-2, dim2=-1).min().item()
+                ),
+            )
         self.mean = mean.to(dtype=torch.float32, device=self.device)
         self.precision = torch.cholesky_inverse(cholesky).to(
             dtype=torch.float32, device=self.device
         )
         self.fitted = True
         return self
+
+    def fit_phase12_exploratory(self, train_loader, *, scope: Any) -> PaDiM:
+        """Fit only from a verified Phase 12 exploratory scope, never production CLI input."""
+        from industrialguard.experiments.phase12_runner import Phase12ScopePermit
+
+        if type(scope) is not Phase12ScopePermit or not scope.is_validated:
+            raise PermissionError(
+                "Phase 12 fitting requires the runner-issued pinned scope"
+            )
+        scope.verify_loader(train_loader, role="TRAIN")
+        return self.fit(train_loader, _phase12_scope=scope)
 
     @torch.no_grad()
     def predict(self, images: torch.Tensor) -> AnomalyOutput:
@@ -187,7 +283,24 @@ class PaDiM(BaseAnomalyModel):
             anomaly_map, size=images.shape[-2:], mode="bilinear", align_corners=False
         )
         anomaly_map = gaussian_smooth(anomaly_map, self.smoothing_sigma)
-        return AnomalyOutput(image_scores(anomaly_map), anomaly_map)
+        scores = image_scores(anomaly_map)
+        if self.diagnostics_enabled:
+            detached_map = anomaly_map.detach().float()
+            detached_scores = scores.detach().float()
+            self._last_prediction_diagnostics = [
+                {
+                    "feature_map_shape": [int(height), int(width)],
+                    "anomaly_map_min": float(sample.min().item()),
+                    "anomaly_map_max": float(sample.max().item()),
+                    "anomaly_map_mean": float(sample.mean().item()),
+                    "anomaly_map_std": float(sample.std(unbiased=False).item()),
+                    "image_score": float(detached_scores[index].item()),
+                }
+                for index, sample in enumerate(detached_map[:, 0])
+            ]
+        else:
+            self._last_prediction_diagnostics = None
+        return AnomalyOutput(scores, anomaly_map)
 
     @property
     def device(self) -> torch.device:

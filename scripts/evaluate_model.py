@@ -10,19 +10,41 @@ from pathlib import Path
 import numpy as np
 import torch
 from PIL import Image
-from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from industrialguard.data.data_module import IndustrialDataModule
 from industrialguard.data.dataset_audit import read_config
-from industrialguard.data.validation_manifest import (
-    ValidationManifestDataset,
-    create_validated_calibration_input,
+from industrialguard.data.governance import require_readiness_for_targets
+from industrialguard.data.governance_enforcement import (
+    authorize_targets,
+    sample_ids_for_targets,
 )
+from industrialguard.data.validation_manifest import create_validated_calibration_input
 from industrialguard.evaluation.metrics import aggregate_by_category
 from industrialguard.evaluation.runner import evaluate_model
-from industrialguard.mlops.reproducibility import seed_everything
+from industrialguard.mlops.provenance import collect_source_provenance
+from industrialguard.mlops.reproducibility import (
+    canonical_torch_device,
+    seed_everything,
+)
+from industrialguard.models.efficientad import (
+    EfficientAD,
+    ensure_efficientad_diagnostic_paths_are_new,
+    serialize_efficientad_diagnostics,
+)
+from industrialguard.models.patchcore import serialize_diagnostic_json
 from industrialguard.models.registry import create_model
+
+
+def select_diagnostic_items(
+    items: list[dict], policy: str, representative_limit: int = 5
+) -> list[dict]:
+    """Select lightweight representative rows or all rows for full diagnostics."""
+    if policy not in {"representative", "all"}:
+        raise ValueError(f"Unknown diagnostic policy: {policy!r}")
+    if representative_limit < 1:
+        raise ValueError("representative_limit must be positive")
+    return items if policy == "all" else items[:representative_limit]
 
 
 def main() -> None:
@@ -63,8 +85,36 @@ def main() -> None:
     parser.add_argument("--threshold-quantile", type=float)
     parser.add_argument("--mad-multiplier", type=float)
     parser.add_argument(
+        "--diagnostic-policy",
+        choices=("representative", "all"),
+        help="Save lightweight representative maps or diagnostics for every test image",
+    )
+    parser.add_argument(
         "--overwrite", action="store_true", help="Replace existing evaluation outputs"
     )
+    parser.add_argument(
+        "--governance-manifest",
+        action="append",
+        required=True,
+        help="Scoped Phase 9 JSON manifest; repeat once per selected dataset",
+    )
+    parser.add_argument(
+        "--governance-registry",
+        default=str(
+            Path(__file__).resolve().parents[1]
+            / "configs"
+            / "governance"
+            / "dataset_governance.json"
+        ),
+    )
+    parser.add_argument(
+        "--governance-usage",
+        choices=("benchmark", "final_evaluation"),
+        default="final_evaluation",
+        help="Explicit execution scope; benchmark runner passes benchmark, standalone evaluation defaults to sealed final evaluation",
+    )
+    parser.add_argument("--trust-root-registry")
+    parser.add_argument("--trust-root-registry-sha256")
     args = parser.parse_args()
     if bool(args.validation_manifest) != bool(args.validation_root):
         parser.error(
@@ -82,27 +132,98 @@ def main() -> None:
         )
     if threshold_method == "f1" and not args.provenance_metadata:
         parser.error("F1 threshold selection requires --provenance-metadata")
+    if threshold_method != "f1" and (args.validation_manifest or args.validation_root):
+        parser.error(
+            "Normal-only calibration uses only the DataModule's "
+            "archive/inventory-bound CALIBRATION source; external manifests are not accepted"
+        )
     seed_everything(int(config.get("seed", 42)))
     model_name = config["model"]
     dataset_name = args.dataset or config["dataset"]
     categories = args.category or config["categories"]
-    calibration_input = None
-    if threshold_method == "f1" and args.validation_manifest and args.validation_root:
-        try:
-            calibration_input = create_validated_calibration_input(
-                args.validation_manifest,
-                args.provenance_metadata,
-                args.validation_root,
-                categories=set(categories),
-                source_datasets={dataset_name},
-                image_size=args.image_size or int(config["image_size"]),
-            )
-            calibration_input.verify_current()
-        except (ValueError, RuntimeError) as exc:
-            parser.error(f"Invalid supervised calibration manifest: {exc}")
-        calibration_provenance_sha256 = calibration_input.provenance_metadata_sha256
-    else:
-        calibration_provenance_sha256 = None
+    try:
+        target_scope = {dataset_name: categories}
+        evaluation_ids = sample_ids_for_targets(
+            args.governance_manifest,
+            targets=target_scope,
+            usage=args.governance_usage,
+        )
+        validation_ids = sample_ids_for_targets(
+            args.governance_manifest, targets=target_scope, usage="validation"
+        )
+        training_ids = sample_ids_for_targets(
+            args.governance_manifest, targets=target_scope, usage="training"
+        )
+        calibration_ids = sample_ids_for_targets(
+            args.governance_manifest, targets=target_scope, usage="calibration"
+        )
+        require_readiness_for_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            sample_ids_by_target=evaluation_ids,
+            usage=args.governance_usage,
+        )
+        require_readiness_for_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            sample_ids_by_target=validation_ids,
+            usage="validation",
+        )
+        require_readiness_for_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            sample_ids_by_target=training_ids,
+            usage="training",
+        )
+        require_readiness_for_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            sample_ids_by_target=calibration_ids,
+            usage="calibration",
+        )
+        authorizations = authorize_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets={dataset_name: categories},
+            usage=args.governance_usage,
+            sample_ids_by_target=evaluation_ids,
+            trust_root_registry_path=args.trust_root_registry,
+            expected_trust_root_registry_sha256=args.trust_root_registry_sha256,
+        )
+        calibration_authorizations = authorize_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            usage="calibration",
+            sample_ids_by_target=calibration_ids,
+            trust_root_registry_path=args.trust_root_registry,
+            expected_trust_root_registry_sha256=args.trust_root_registry_sha256,
+        )
+        training_authorizations = authorize_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            usage="training",
+            sample_ids_by_target=training_ids,
+            trust_root_registry_path=args.trust_root_registry,
+            expected_trust_root_registry_sha256=args.trust_root_registry_sha256,
+        )
+        validation_authorizations = authorize_targets(
+            args.governance_manifest,
+            args.governance_registry,
+            targets=target_scope,
+            usage="validation",
+            sample_ids_by_target=validation_ids,
+            trust_root_registry_path=args.trust_root_registry,
+            expected_trust_root_registry_sha256=args.trust_root_registry_sha256,
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        parser.error(f"Dataset governance gate failed before model/data access: {exc}")
+    calibration_provenance_sha256 = None
     if args.checkpoint and len(categories) != 1:
         parser.error("--checkpoint can be used with exactly one --category")
     device_value = args.device or config.get("device", "auto")
@@ -130,11 +251,30 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     prior_outputs = [output / f"{category}.json" for category in categories]
     prior_outputs.append(output / "summary.json")
+    if model_name == "efficientad" and config.get("collect_diagnostics", False):
+        prior_outputs.extend(
+            output / f"{category}_efficientad_diagnostics.json"
+            for category in categories
+        )
+        prior_outputs.extend(
+            output / f"{category}_efficientad_evaluation_snapshot.json"
+            for category in categories
+        )
     if not args.overwrite and any(path.exists() for path in prior_outputs):
         existing = next(path for path in prior_outputs if path.exists())
         parser.error(
             f"Evaluation output already exists: {existing}. Choose a new --output-dir or pass --overwrite."
         )
+    if model_name == "efficientad" and config.get("collect_diagnostics", False):
+        diagnostic_outputs = [
+            output / f"{category}_efficientad_{suffix}.json"
+            for category in categories
+            for suffix in ("diagnostics", "evaluation_snapshot")
+        ]
+        try:
+            ensure_efficientad_diagnostic_paths_are_new(diagnostic_outputs)
+        except FileExistsError as exc:
+            parser.error(str(exc))
     rows = []
     for category in categories:
         kwargs = dict(config.get("hyperparameters", {}))
@@ -145,8 +285,15 @@ def main() -> None:
                 pretrained=False,
                 seed=int(config.get("seed", 42)),
             )
+        if model_name == "padim" and config.get("collect_diagnostics", False):
+            kwargs["diagnostics_enabled"] = True
+        if model_name == "patchcore" and config.get("collect_diagnostics", False):
+            kwargs["diagnostics_enabled"] = True
         if model_name == "efficientad":
             kwargs["teacher_checkpoint"] = config.get("teacher_checkpoint")
+            kwargs["diagnostics_enabled"] = bool(
+                config.get("collect_diagnostics", False)
+            )
         kwargs["device"] = device
         model = create_model(model_name, **kwargs)
         model.model_config.update(
@@ -176,26 +323,43 @@ def main() -> None:
             validation_fraction=float(config.get("validation_fraction", 0.1)),
             cache_dir=config.get("cache_dir", ".cache/datasets"),
             limit_per_split=args.limit_per_split,
+            authorization=authorizations[(dataset_name, category)],
+            training_authorization=training_authorizations[(dataset_name, category)],
+            validation_authorization=validation_authorizations[
+                (dataset_name, category)
+            ],
+            calibration_authorization=calibration_authorizations[
+                (dataset_name, category)
+            ],
+            evaluation_authorization=authorizations[(dataset_name, category)],
         )
         data.setup()
-        calibration_loader = None
+        calibration_input = None
+        calibration_source = None
         if (
-            args.validation_manifest
+            threshold_method == "f1"
+            and args.validation_manifest
             and args.validation_root
-            and threshold_method != "f1"
         ):
-            calibration_dataset = ValidationManifestDataset(
-                args.validation_manifest,
-                args.validation_root,
-                image_size=args.image_size or int(config["image_size"]),
-                categories={category},
-            )
-            calibration_loader = DataLoader(
-                calibration_dataset,
-                batch_size=int(config["batch_size"]),
-                shuffle=False,
-                num_workers=0,
-            )
+            try:
+                calibration_input = create_validated_calibration_input(
+                    args.validation_manifest,
+                    args.provenance_metadata,
+                    args.validation_root,
+                    categories={category},
+                    source_datasets={dataset_name},
+                    image_size=args.image_size or int(config["image_size"]),
+                    authorization=calibration_authorizations[(dataset_name, category)],
+                )
+                calibration_input.verify_current()
+            except (ValueError, RuntimeError, PermissionError) as exc:
+                parser.error(f"Invalid supervised calibration manifest: {exc}")
+            calibration_provenance_sha256 = calibration_input.provenance_metadata_sha256
+        if threshold_method != "f1":
+            try:
+                calibration_source = data.calibration_source()
+            except (PermissionError, ValueError, OSError) as exc:
+                parser.error(f"Invalid archive-backed calibration source: {exc}")
         report = evaluate_model(
             model,
             data,
@@ -211,21 +375,83 @@ def main() -> None:
                 if args.mad_multiplier is not None
                 else float(config.get("mad_multiplier", 3.5))
             ),
-            calibration_loader=calibration_loader,
+            calibration_source=calibration_source,
             calibration_input=calibration_input,
+            provenance=collect_source_provenance(project_root),
         )
+        report["governance_decision"] = authorizations[
+            (dataset_name, category)
+        ].decision_trace()
         if calibration_provenance_sha256:
             report["calibration_provenance_metadata_sha256"] = (
                 calibration_provenance_sha256
             )
         report["limited_smoke_run"] = args.limit_per_split is not None
+        diagnostic_policy = args.diagnostic_policy or str(
+            config.get("diagnostic_policy", "representative")
+        )
+        report["execution_device"] = canonical_torch_device(device)
+        report["diagnostic_policy"] = diagnostic_policy
         _save_outcome_diagnostics(
-            model, data, report, category, device, output / "images"
+            model,
+            data,
+            report,
+            category,
+            device,
+            output / "images",
+            policy=diagnostic_policy,
+        )
+        category_result = report["per_category"][0]
+        per_image_payload = {
+            "dataset": dataset_name,
+            "category": category,
+            "rows": category_result["per_image"],
+        }
+        patchcore_diagnostics = model_name == "patchcore" and bool(
+            config.get("collect_diagnostics", False)
+        )
+        efficientad_diagnostics = (
+            model_name == "efficientad"
+            and isinstance(model, EfficientAD)
+            and bool(config.get("collect_diagnostics", False))
+        )
+        if patchcore_diagnostics:
+            per_image_text = serialize_diagnostic_json(per_image_payload)
+            result_text = serialize_diagnostic_json(report)
+        elif efficientad_diagnostics:
+            per_image_text = serialize_efficientad_diagnostics(per_image_payload)
+            result_text = serialize_efficientad_diagnostics(report)
+        else:
+            per_image_text = json.dumps(per_image_payload, indent=2)
+            result_text = json.dumps(report, indent=2, default=str)
+        (output / f"{category}_per_image.json").write_text(
+            per_image_text, encoding="utf-8"
+        )
+        (output / f"{category}_selected_thresholds.json").write_text(
+            json.dumps(
+                {
+                    "dataset": dataset_name,
+                    "category": category,
+                    "method": report["threshold_source"],
+                    **report["thresholds_by_category"][category],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
         )
         result_path = output / f"{category}.json"
-        result_path.write_text(
-            json.dumps(report, indent=2, default=str), encoding="utf-8"
-        )
+        result_path.write_text(result_text, encoding="utf-8")
+        if efficientad_diagnostics and isinstance(model, EfficientAD):
+            model.export_diagnostics(
+                output / f"{category}_efficientad_diagnostics.json"
+            )
+            model.export_evaluation_snapshot(
+                output / f"{category}_efficientad_evaluation_snapshot.json",
+                category_result["per_image"],
+                dataset=dataset_name,
+                category=category,
+                split="test",
+            )
         rows.extend(report["per_category"])
         print(f"Saved per-category test metrics: {result_path}")
     summary = {
@@ -235,6 +461,8 @@ def main() -> None:
         "aggregation": "macro mean across categories; test samples are not pooled",
         "dataset_macro_mean": aggregate_by_category(rows)[dataset_name]["macro_mean"],
         "limited_smoke_run": args.limit_per_split is not None,
+        "diagnostic_policy": args.diagnostic_policy
+        or str(config.get("diagnostic_policy", "representative")),
     }
     (output / "summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
@@ -242,9 +470,21 @@ def main() -> None:
 
 
 def _save_outcome_diagnostics(
-    model, data, report: dict, category: str, device, output: Path, limit: int = 5
+    model,
+    data,
+    report: dict,
+    category: str,
+    device,
+    output: Path,
+    limit: int = 5,
+    *,
+    policy: str = "representative",
 ) -> None:
-    """Save map, mask, and overlay diagnostics for image FP/FN/TP/TN outcomes."""
+    """Save representative diagnostics or every per-image map and overlay."""
+    if policy not in {"representative", "all"}:
+        raise ValueError(f"Unknown diagnostic policy: {policy!r}")
+    if limit < 1:
+        raise ValueError("representative diagnostic limit must be positive")
     output.mkdir(parents=True, exist_ok=True)
     dataset = data._datasets["test"]
     sample_indices = {
@@ -266,7 +506,8 @@ def _save_outcome_diagnostics(
     model.eval()
     with torch.inference_mode():
         for outcome, items in outcomes.items():
-            for item in items[:limit]:
+            selected_items = select_diagnostic_items(items, policy, limit)
+            for item in selected_items:
                 index = sample_indices[item["sample_id"]]
                 sample = dataset[index]
                 image = sample["image"].unsqueeze(0).to(device)

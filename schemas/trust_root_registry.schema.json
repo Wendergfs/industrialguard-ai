@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "industrialguard.trust_root_registry/1.0",
+  "title": "IndustrialGuard public trust-root registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_name", "schema_version", "policy_version", "roots"],
+  "properties": {
+    "schema_name": {"const": "industrialguard.trust_root_registry"},
+    "schema_version": {"const": "1.0"},
+    "policy_version": {"type": "string", "minLength": 1},
+    "roots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "key_version", "algorithm", "public_key", "issuer_id", "not_before", "not_after", "state", "revoked_at", "allowed_purposes"],
+        "properties": {
+          "key_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
+          "key_version": {"type": "string", "minLength": 1},
+          "algorithm": {"const": "Ed25519"},
+          "public_key": {"type": "string", "contentEncoding": "base64"},
+          "issuer_id": {"type": "string", "minLength": 1},
+          "not_before": {"type": "string", "format": "date-time"},
+          "not_after": {"type": "string", "format": "date-time"},
+          "state": {"enum": ["active", "inactive", "revoked"]},
+          "revoked_at": {"type": ["string", "null"], "format": "date-time"},
+          "allowed_purposes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}
+        }
+      }
+    }
+  }
+}

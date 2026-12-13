@@ -16,8 +16,8 @@ MPDD is reported as the primary mechanical-component benchmark. MVTec AD is a br
 Set archive paths in the environment; checked-in configuration has no personal paths:
 
 ```powershell
-$env:INDUSTRIALGUARD_MPDD_ARCHIVE = 'D:/path/to/MPDD.zip'
-$env:INDUSTRIALGUARD_MVTEC_ARCHIVE = 'D:/path/to/mvtec_anomaly_detection.tar.xz'
+$env:INDUSTRIALGUARD_MPDD_ARCHIVE = '<absolute-path-to-MPDD.zip>'
+$env:INDUSTRIALGUARD_MVTEC_ARCHIVE = '<absolute-path-to-mvtec_anomaly_detection.tar.xz>'
 ```
 
 Install the optional model and evaluation dependencies:
@@ -119,6 +119,10 @@ The controlled model and threshold tuning plan, independent validation manifest 
 ## Dependencies and licenses
 
 The project’s own model code uses PyTorch. Optional model dependencies include Torchvision and Anomalib; evaluation uses scikit-learn and SciPy. Anomalib is Apache-2.0; Torchvision is BSD-3-Clause. EfficientAD implementation provenance and license links are recorded in the [experimental protocol](reports/model_development/experimental_protocol.md). Pretrained weights and datasets retain their upstream terms; do not redistribute them without checking those terms.
+
+## MLflow tracking
+
+MLflow defaults to per-machine SQLite tracking. Shared DagsHub tracking is opt-in and uses a separate token for each team member; it does not change the Google Drive DVC remote. See the [Phase 8.4 DagsHub tracking guide](docs/research/phase8_4_dagshub_mlflow.md) for Windows and Colab setup, artifact URI checks, and offline operation.
 
 ## DVC
 

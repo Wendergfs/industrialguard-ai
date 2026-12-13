@@ -1,12 +1,17 @@
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from industrialguard.mlops.reproducibility import seed_everything
+from industrialguard.mlops.reproducibility import (
+    canonical_torch_device,
+    seed_everything,
+)
 from industrialguard.mlops.tracking import (
     benchmark_run_parameters,
     configure_local_mlflow,
@@ -18,6 +23,24 @@ from industrialguard.mlops.tracking import (
     redact_config,
     tracking_uri,
 )
+
+_benchmark_spec = importlib.util.spec_from_file_location(
+    "industrialguard_run_benchmark",
+    Path(__file__).resolve().parents[1] / "scripts" / "run_benchmark.py",
+)
+assert _benchmark_spec is not None and _benchmark_spec.loader is not None
+_benchmark_module = importlib.util.module_from_spec(_benchmark_spec)
+_benchmark_spec.loader.exec_module(_benchmark_module)
+environment_metadata = _benchmark_module.environment_metadata
+device_metadata = _benchmark_module.device_metadata
+
+_evaluation_spec = importlib.util.spec_from_file_location(
+    "industrialguard_evaluate_model",
+    Path(__file__).resolve().parents[1] / "scripts" / "evaluate_model.py",
+)
+assert _evaluation_spec is not None and _evaluation_spec.loader is not None
+_evaluation_module = importlib.util.module_from_spec(_evaluation_spec)
+_evaluation_spec.loader.exec_module(_evaluation_module)
 
 
 def test_experiment_identifier_is_stable_and_configuration_sensitive():
@@ -125,7 +148,7 @@ def test_phase8_priority_config_has_exact_eight_requested_categories():
 
 
 def test_benchmark_preflight_checks_dataset_roles_before_mlflow(tmp_path, monkeypatch):
-    from scripts import run_benchmark
+    run_benchmark = _benchmark_module
 
     project = tmp_path / "project"
     (project / "configs").mkdir(parents=True)
@@ -207,7 +230,7 @@ def test_benchmark_preflight_checks_dataset_roles_before_mlflow(tmp_path, monkey
 def test_mpdd_benchmark_preflight_does_not_require_unselected_mvtec_mount(
     tmp_path, monkeypatch
 ):
-    from scripts import run_benchmark
+    run_benchmark = _benchmark_module
 
     project = tmp_path / "project"
     (project / "configs").mkdir(parents=True)
@@ -295,6 +318,11 @@ def test_mlflow_parameter_builder_includes_observed_counts_thresholds_and_config
             "image_size": 256,
             "batch_size": 8,
             "threshold_method": "normal_quantile",
+            "device": "cuda",
+            "threshold_quantile": 0.995,
+            "preprocessing": {"mask_resize": "nearest"},
+            "diagnostic_policy": "representative",
+            "validation_fraction": 0.1,
             "hyperparameters": {"feature_dim": 50},
         },
         config_sha256="a" * 64,
@@ -310,6 +338,11 @@ def test_mlflow_parameter_builder_includes_observed_counts_thresholds_and_config
         "input_resolution": 256,
         "batch_size": 8,
         "threshold_method": "normal_quantile",
+        "requested_device": "cuda",
+        "threshold_quantile": 0.995,
+        "diagnostic_policy": "representative",
+        "validation_fraction": 0.1,
+        "export_manifest_schema_version": 1,
         "training_samples": 90,
         "validation_samples": 10,
         "test_samples": 28,
@@ -317,9 +350,98 @@ def test_mlflow_parameter_builder_includes_observed_counts_thresholds_and_config
         "pixel_threshold": 0.62,
         "config_sha256": "a" * 64,
         "hyperparameters": '{"feature_dim":50}',
+        "preprocessing": '{"mask_resize":"nearest"}',
         "pretrained": True,
         "backbone": "resnet18",
     }
+
+
+def test_environment_metadata_records_requested_and_resolved_device(tmp_path: Path):
+    metadata = environment_metadata([], seed=42, requested_device="auto")
+    device = metadata["torch_device_capability"]
+    assert device["requested_device"] == "auto"
+    assert device["resolved_device_type"] in {"cpu", "cuda"}
+    assert device["device_observed_during_execution"] is False
+    assert metadata["source_provenance_schema_version"] == 1
+    assert metadata["source_commit_sha"] == metadata["git_commit_sha"]
+    assert metadata["source_worktree_dirty"] == metadata["git_worktree_dirty"]
+    assert isinstance(metadata["runtime_git_available"], bool)
+    assert "package_sha256" in metadata
+
+
+@pytest.mark.parametrize(
+    ("requested", "actual", "resolved_type", "ordinal"),
+    [
+        ("auto", None, "cuda", 0),
+        ("cpu", None, "cpu", None),
+        ("cuda", None, "cuda", 0),
+        ("cuda:0", None, "cuda", 0),
+        ("auto", "cuda:1", "cuda", 1),
+    ],
+)
+def test_device_metadata_resolves_requested_and_observed_devices(
+    requested, actual, resolved_type, ordinal
+):
+    import torch
+
+    properties = SimpleNamespace(
+        name="Synthetic GPU",
+        total_memory=8 * 1024**3,
+        major=8,
+        minor=6,
+    )
+    fake_cuda = SimpleNamespace(
+        is_available=lambda: True,
+        device_count=lambda: 2,
+        current_device=lambda: 0,
+        get_device_properties=lambda index: properties,
+    )
+    fake_torch = SimpleNamespace(cuda=fake_cuda, device=torch.device)
+    metadata = device_metadata(requested, actual, torch_module=fake_torch)
+    assert metadata["resolved_device_type"] == resolved_type
+    assert metadata["resolved_cuda_device_ordinal"] == ordinal
+    assert metadata["device_observed_during_execution"] is (actual is not None)
+    if resolved_type == "cuda":
+        assert metadata["resolved_cuda_device_name"] == "Synthetic GPU"
+        assert metadata["gpu_memory_bytes"] == 8 * 1024**3
+        assert metadata["compute_capability"] == [8, 6]
+    else:
+        assert metadata["resolved_cuda_device_name"] is None
+
+
+def test_device_metadata_does_not_claim_gpu_when_cpu_was_selected():
+    import torch
+
+    fake_torch = SimpleNamespace(
+        cuda=SimpleNamespace(
+            is_available=lambda: True,
+            device_count=lambda: 1,
+            current_device=lambda: 0,
+            get_device_properties=lambda _index: pytest.fail(
+                "CPU selection must not be reported as GPU execution"
+            ),
+        ),
+        device=torch.device,
+    )
+    metadata = device_metadata("cpu", "cpu", torch_module=fake_torch)
+    assert metadata["cuda_available"] is True
+    assert metadata["resolved_device_type"] == "cpu"
+    assert metadata["resolved_cuda_device_name"] is None
+
+
+def test_canonical_torch_device_includes_cuda_ordinal():
+    assert canonical_torch_device("cpu") == "cpu"
+    if __import__("torch").cuda.is_available():
+        assert canonical_torch_device("cuda").startswith("cuda:")
+
+
+def test_diagnostic_policy_selects_representative_or_all_rows():
+    rows = [{"sample": index} for index in range(7)]
+    select = _evaluation_module.select_diagnostic_items
+    assert select(rows, "representative") == rows[:5]
+    assert select(rows, "all") == rows
+    with pytest.raises(ValueError, match="Unknown diagnostic policy"):
+        select(rows, "unknown")
 
 
 def test_mlflow_logs_to_persistent_local_store(tmp_path: Path):

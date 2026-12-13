@@ -50,6 +50,7 @@ def discover_images(
     records: list[ImageRecord] = []
     warnings: list[str] = []
     masks: dict[tuple[str, str, str], str] = {}
+    ambiguous_masks: set[tuple[str, str, str]] = set()
     normalized: list[tuple[str, tuple[str, ...]]] = []
     for raw in names:
         path = PurePosixPath(raw)
@@ -60,7 +61,15 @@ def discover_images(
         if len(parts) >= 4 and parts[0] in category_set and parts[1] == "ground_truth":
             defect = parts[2]
             key = (parts[0], defect, path.stem.removesuffix("_mask"))
-            masks[key] = raw
+            if key in masks:
+                if key not in ambiguous_masks:
+                    warnings.append(
+                        "Duplicate semantic ground-truth mask key "
+                        f"{key!r}: {masks[key]!r} and {raw!r}"
+                    )
+                ambiguous_masks.add(key)
+            else:
+                masks[key] = raw
     found = {parts[0] for _, parts in normalized if parts and parts[0] in category_set}
     for category in sorted(category_set - found):
         warnings.append(f"Expected category missing: {category}")
@@ -94,7 +103,11 @@ def discover_images(
             image_type, defect_type = "unknown", defect
         mask = ""
         if image_type == "anomalous":
-            mask = masks.get((category, defect_type, path.stem), "")
+            key = (category, defect_type, path.stem)
+            if key not in ambiguous_masks:
+                mask = masks.get(key, "")
+            if not mask:
+                warnings.append(f"Missing or ambiguous ground-truth mask: {raw}")
         records.append(
             ImageRecord(dataset, category, raw, image_type, split, defect_type, mask)
         )
