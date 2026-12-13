@@ -12,8 +12,10 @@ execution output files.
 | 4 | Phase 12 model lifecycle | `feat(phase-12): add model lifecycle registry` | `4a8b597` |
 | 5 | Phase 13 API | `feat(phase-13): implement inspection API and persistence` | `dd946af` |
 | 6 | Phase 14 frontend | `feat(phase-14): integrate industrial inspection dashboard` | `22931f1` |
-| 7 | Phase 15 deployment infrastructure | `feat(phase-15): add Docker deployment infrastructure` | `c05f856` |
+| 7 | Phase 14 implementation reports | `docs(phase-14): add dashboard implementation reports` | `0320372` |
+| 8 | Phase 15 deployment infrastructure | `feat(phase-15): add Docker deployment infrastructure` | `c05f856` |
+| 9 | Initial release validation record | `docs(release): record phase validation and commit history` | `5b1d639` |
 
-The release-validation documentation is committed separately after this table
-is prepared. Its own commit ID is the containing Git commit and is verified in
-the final repository history; it does not rewrite the phase commits above.
+The final release-validation update is a separate documentation commit after
+this history snapshot. Its SHA is available from the final Git history and does
+not rewrite any phase commit above.

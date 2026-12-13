@@ -42,10 +42,10 @@ ignored by Git and was not read or staged.
 
 ## Publication state
 
-The seven phase/prerequisite commits are listed in
+The phase/prerequisite commits are listed in
 [`GIT_COMMIT_HISTORY.md`](GIT_COMMIT_HISTORY.md). After `git fetch origin`,
-`origin/master` remained at `90bf34f77346ed0616abd8c9d67edf656f493b87`; the
-local branch was seven commits ahead with no divergence. The normal push and
-final remote-HEAD verification are performed after the release record is
-committed. The final release report must be updated if that push does not
-complete successfully.
+`origin/master` remained at `90bf34f77346ed0616abd8c9d67edf656f493b87`; at
+that check the local branch was nine commits ahead with no divergence. The
+normal push and final remote-HEAD verification are performed after this release
+record update is committed. The final release report must be updated if that
+push does not complete successfully.
