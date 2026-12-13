@@ -11,7 +11,7 @@ from tests.ci_config_fixtures import prepare
 
 def test_ci_configuration_fixtures_are_synthetic_and_idempotent(tmp_path):
     written = prepare(tmp_path)
-    assert len(written) == 8
+    assert len(written) == 9
 
     dataset = json.loads((tmp_path / "configs/dataset.yaml").read_text())
     assert dataset["datasets"]["mpdd"]["categories"]

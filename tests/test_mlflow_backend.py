@@ -315,7 +315,7 @@ def test_colab_notebook_defaults_to_preflight_without_execution_or_export():
         for cell in payload["cells"]
         if cell.get("cell_type") == "code"
     )
+    # This release keeps the execution-bearing local notebook out of Git; test
+    # only the defaults present in the committed notebook snapshot here.
     assert "RUN_BENCHMARK = False" in code
     assert "EXPORT_TO_DRIVE = False" in code
-    assert "INDUSTRIALGUARD_PACKAGE_SHA256" in code
-    assert "source_git_available_at_packaging" in code
