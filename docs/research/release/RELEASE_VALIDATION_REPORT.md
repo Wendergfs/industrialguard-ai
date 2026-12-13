@@ -43,9 +43,11 @@ ignored by Git and was not read or staged.
 ## Publication state
 
 The phase/prerequisite commits are listed in
-[`GIT_COMMIT_HISTORY.md`](GIT_COMMIT_HISTORY.md). After `git fetch origin`,
-`origin/master` remained at `90bf34f77346ed0616abd8c9d67edf656f493b87`; at
-that check the local branch was nine commits ahead with no divergence. The
-normal push and final remote-HEAD verification are performed after this release
-record update is committed. The final release report must be updated if that
-push does not complete successfully.
+[`GIT_COMMIT_HISTORY.md`](GIT_COMMIT_HISTORY.md). The first normal push to
+`origin/master` succeeded, advancing it from
+`90bf34f77346ed0616abd8c9d67edf656f493b87` to
+`6bf22d6a06c4bc7aa5cf476317a8d709690ba26d`. A subsequent `git fetch` and
+`git ls-remote origin refs/heads/master` confirmed that remote and local HEAD
+matched. This post-push report update is included in a final normal push; its
+remote HEAD is verified after publication and can be read with `git rev-parse
+HEAD` / `git ls-remote`.
