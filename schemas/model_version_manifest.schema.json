@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "industrialguard:model-version-manifest:v1",
+  "title": "IndustrialGuard AI model version manifest",
+  "type": "object",
+  "required": [
+    "schema_version", "model_name", "model_version", "registry_key", "category",
+    "profile", "checkpoint_artifacts", "calibration_artifact", "image_size",
+    "calibration_quantile", "calibration_sample_count", "inference_scales",
+    "configuration", "configuration_fingerprint", "software", "random_seed",
+    "source_execution_run_id", "source_evaluation_run_id", "source_mlflow_run_id",
+    "created_at", "lifecycle_status", "evaluation_designation", "metric_provenance", "device"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "model_name": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "model_version": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+    "registry_key": {"type": "string", "minLength": 1},
+    "category": {"type": "string", "minLength": 1},
+    "profile": {"enum": ["single", "multiscale"]},
+    "checkpoint_artifacts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/artifact"}},
+    "calibration_artifact": {"$ref": "#/$defs/artifact"},
+    "image_size": {"const": 256},
+    "calibration_quantile": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "calibration_sample_count": {"type": "integer", "minimum": 1},
+    "inference_scales": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+    "configuration": {"type": "object"},
+    "configuration_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "software": {"type": "object"},
+    "device": {"type": "string", "minLength": 1},
+    "random_seed": {"type": "integer"},
+    "source_execution_run_id": {"type": "string", "minLength": 1},
+    "source_evaluation_run_id": {"type": "string", "minLength": 1},
+    "source_mlflow_run_id": {"type": ["string", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "lifecycle_status": {"const": "imported_existing_checkpoint"},
+    "evaluation_designation": {"const": "EXPLORATORY_TEST_REUSED_NOT_INDEPENDENT_VALIDATION"},
+    "metric_provenance": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "required": ["kind", "path", "sha256"],
+      "properties": {
+        "kind": {"enum": ["checkpoint", "calibration"]},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "component_model": {"type": "string"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
