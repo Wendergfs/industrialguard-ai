@@ -21,6 +21,7 @@
 | Frontend tests | 19 passed, 2 test files |
 | Frontend TypeScript/Vite production build | Pass |
 | `pip check` in `.venv` | Fail: installed `asyncssh 2.24.1` requires `cryptography>=48.0.1`, installed version is `43.0.3`. The checked-in DVC requirements pin `asyncssh==2.23.1` and `cryptography==43.0.3`; no package was changed. |
+| Local model runtime packages | PyTorch `2.14.0`, Torchvision `0.29.2`; CPU-only (`torch.cuda.is_available() == False`, CUDA build is absent). ResNet18 `IMAGENET1K_V1` checkpoint filename is present in the local Torch cache (46,830,571 bytes); the file contents were not read or hash-verified. |
 | Docker Compose static validation | Pass for base and model-overlay configurations using `.env.example`; no `.env` was created. |
 | Docker Engine | Blocked: `docker info` cannot access `npipe:////./pipe/docker_engine`; Docker Desktop processes exist, but `com.docker.service` is stopped. |
 | Docker image build and runtime | Not run; requires a working Docker Engine. |
@@ -40,14 +41,25 @@ were excluded from source staging. They remain untouched in the working tree.
 `.env` is absent. `.env.example` contains placeholders. `.dvc/config.local` is
 ignored by Git and was not read or staged.
 
+## Deployment limitations
+
+- `requirements-api-docker.txt` does not include PyTorch/Torchvision. The
+  optional Compose model-artifact mounts provide files only; they do not create
+  a real inference runtime. Real inference is unverified and must use a
+  separately pinned CPU model image/dependency set.
+- The API has an authentication boundary for a principal supplied by trusted
+  upstream middleware, but no authenticator is bundled. Nginx serves plain
+  HTTP on the frontend port and does not terminate TLS. Public deployment needs
+  an authenticated upstream and TLS termination.
+- Image tags are pinned by version, not immutable registry digest.
+
 ## Publication state
 
 The phase/prerequisite commits are listed in
-[`GIT_COMMIT_HISTORY.md`](GIT_COMMIT_HISTORY.md). The first normal push to
-`origin/master` succeeded, advancing it from
-`90bf34f77346ed0616abd8c9d67edf656f493b87` to
-`6bf22d6a06c4bc7aa5cf476317a8d709690ba26d`. A subsequent `git fetch` and
-`git ls-remote origin refs/heads/master` confirmed that remote and local HEAD
-matched. This post-push report update is included in a final normal push; its
-remote HEAD is verified after publication and can be read with `git rev-parse
-HEAD` / `git ls-remote`.
+[`GIT_COMMIT_HISTORY.md`](GIT_COMMIT_HISTORY.md). Normal pushes succeeded. The
+release branch advanced from
+`90bf34f77346ed0616abd8c9d67edf656f493b87`; a post-push `git fetch` and
+`git ls-remote origin refs/heads/master` confirmed that local and remote HEAD
+matched at `602bfa9664c4ea2db5af58ca7dccb606f9fd1873`. This final report update
+is included in a subsequent normal push, after which the exact remote HEAD is
+verified again.

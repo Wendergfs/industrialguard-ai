@@ -16,6 +16,7 @@ execution output files.
 | 8 | Phase 15 deployment infrastructure | `feat(phase-15): add Docker deployment infrastructure` | `c05f856` |
 | 9 | Initial release validation record | `docs(release): record phase validation and commit history` | `5b1d639` |
 | 10 | Release record update before first push | `docs(release): update phase report inventory` | `6bf22d6` |
+| 11 | Verified publication record | `docs(release): record verified GitHub publication` | `602bfa9` |
 
 The final release-validation update is a separate documentation commit after
 this history snapshot. Its SHA is available from the final Git history and does
