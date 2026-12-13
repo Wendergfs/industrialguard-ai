@@ -13,10 +13,10 @@
 
 | Check | Result |
 |---|---|
-| Full Python suite in `.venv` | 573 passed, 8 skipped |
-| Ruff check (`src scripts tests`) | Pass after three targeted lint corrections |
-| Ruff format check (`src scripts tests`) | Pass after formatting four targeted files |
-| Mypy (`src scripts`) | Pass, 119 source files |
+| Full Python suite in `.venv` | 575 passed, 8 skipped (latest local run) |
+| Ruff check (`src scripts tests`) | Pass with Ruff 0.17.5 after CI-compatible lint corrections |
+| Ruff format check (`src scripts tests`) | Pass; 168 files already formatted |
+| Mypy (`src scripts`) | Pass with Mypy 2.4.1, 119 source files |
 | `git diff --check` | Pass; Git reports existing LF-to-CRLF working-copy warnings |
 | Frontend tests | 19 passed, 2 test files |
 | Frontend TypeScript/Vite production build | Pass |
@@ -24,12 +24,27 @@
 | Local model runtime packages | PyTorch `2.14.0`, Torchvision `0.29.2`; CPU-only (`torch.cuda.is_available() == False`, CUDA build is absent). ResNet18 `IMAGENET1K_V1` checkpoint filename is present in the local Torch cache (46,830,571 bytes); the file contents were not read or hash-verified. |
 | Docker Compose static validation | Pass for base and model-overlay configurations using `.env.example`; no `.env` was created. |
 | Docker Engine | Blocked: `docker info` cannot access `npipe:////./pipe/docker_engine`; Docker Desktop processes exist, but `com.docker.service` is stopped. |
-| Docker image build and runtime | Not run; requires a working Docker Engine. |
+| Docker image build and runtime on this Windows host | Not run; requires a working Docker Engine. The GitHub Compose smoke job for follow-up commit `cfa8f5e` was still running when GitHub API access became unavailable. |
 | Secret scan | No Gitleaks/TruffleHog/detect-secrets executable is installed. A local pattern scan found no private-key headers or common cloud/Git-provider token signatures. |
 
 The complete test run used the project virtual environment, with no archive
 environment variables configured. Tests were synthetic/unit tests and did not
 read MPDD or MVTec archives.
+
+## CI follow-up
+
+The initial GitHub Actions run for `229c74b` failed because the clean checkout
+does not contain DVC-managed `configs/` files, and because of Ruff/Mypy rule and
+typing differences plus an unavailable frontend Node image tag. Commit
+`cfa8f5e00962a7e1e1ac5e50d0d62e7309ae7fb0` adds synthetic CI-only configuration
+fixtures, changes the Phase 12 membership test to synthetic records, fixes the
+CI lint/type findings, and updates the frontend image tag. On workflow run
+`49174808067`, Ruff, Mypy, and frontend tests/build completed successfully;
+Notebook lint reported findings in its explicitly informational,
+`continue-on-error` job. The run's CPU tests, dependency check, and Compose smoke
+job had not returned final status before GitHub CLI API rate limiting and the
+configured `gh` token became unavailable. Their result is therefore unknown,
+not assumed successful.
 
 ## Exclusions
 
@@ -60,6 +75,6 @@ The phase/prerequisite commits are listed in
 release branch advanced from
 `90bf34f77346ed0616abd8c9d67edf656f493b87`; a post-push `git fetch` and
 `git ls-remote origin refs/heads/master` confirmed that local and remote HEAD
-matched at `602bfa9664c4ea2db5af58ca7dccb606f9fd1873`. This final report update
-is included in a subsequent normal push, after which the exact remote HEAD is
-verified again.
+matched at `cfa8f5e00962a7e1e1ac5e50d0d62e7309ae7fb0` after the CI follow-up push.
+The release-record refresh adding this follow-up is a separate normal-push
+documentation commit; its SHA is recorded in the resulting Git history.

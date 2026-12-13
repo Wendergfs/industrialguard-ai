@@ -20,7 +20,7 @@ completed Docker runtime validation.
 | 12 | Model registry/lifecycle metadata and artifact identity checks. | Synthetic/unit coverage passes. Checkpoints and generated experiment artifacts remain external/local. |
 | 13 | FastAPI inspection and prediction API, persistence, artifact service, migrations and mock provider. | API tests pass; real inference is not certified. |
 | 14 | React/TypeScript inspection dashboard connected to API routes. | 19 frontend tests and production build pass. |
-| 15 | Dockerfiles, Compose services, Nginx routing, persistence and deployment guides. | Compose static configuration passes. Docker Engine access was denied, so image/runtime/persistence/backup tests remain unverified. |
+| 15 | Dockerfiles, Compose services, Nginx routing, persistence and deployment guides. | Compose static configuration passes. Local Docker Engine access was denied. GitHub Compose smoke validation for follow-up `cfa8f5e` was in progress when Actions API access became unavailable; image/runtime/persistence/backup status remains unverified here. |
 
 ## Runtime and data boundaries
 

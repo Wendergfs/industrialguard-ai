@@ -17,7 +17,8 @@ execution output files.
 | 9 | Initial release validation record | `docs(release): record phase validation and commit history` | `5b1d639` |
 | 10 | Release record update before first push | `docs(release): update phase report inventory` | `6bf22d6` |
 | 11 | Verified publication record | `docs(release): record verified GitHub publication` | `602bfa9` |
+| 12 | Final release validation report | `docs(release): document runtime limitations and final SHA` | `229c74b` |
+| 13 | CI clean-checkout and deployment fixes | `fix(ci): restore clean checkout validation` | `cfa8f5e` |
 
-The final release-validation update is a separate documentation commit after
-this history snapshot. Its SHA is available from the final Git history and does
-not rewrite any phase commit above.
+All listed commits were pushed normally to `origin/master`; no history was
+rewritten. The current release-record refresh is a documentation-only follow-up.
