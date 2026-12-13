@@ -113,12 +113,17 @@ def _install_synthetic_pins(
     monkeypatch.setattr(runner, "EXPECTED_VALIDATION_COUNT", validation_count)
 
 
-def test_pinned_scope_projection_has_expected_membership() -> None:
-    root = Path(__file__).resolve().parents[1]
-    document = runner.load_scope_projection(root / runner.SCOPE_PATH)
+def test_synthetic_scope_projection_has_expected_membership(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    document = _projection(
+        (_png((0, 0, 0)), _png((10, 10, 10))),
+        (_png((20, 20, 20)),),
+    )
+    _install_synthetic_pins(monkeypatch, document, runner.EXPECTED_ARCHIVE_SHA256, 2, 1)
     train, validation = runner.validate_scope_projection(document)
-    assert len(train) == 260
-    assert len(validation) == 29
+    assert len(train) == 2
+    assert len(validation) == 1
     assert not (
         {row["sample_id"] for row in train} & {row["sample_id"] for row in validation}
     )

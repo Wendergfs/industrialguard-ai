@@ -32,6 +32,8 @@ jobs:
           python -m pip install -e ".[dev,evaluation,models,api,api-test,governance]" "mlflow>=3.0,<4"
       - name: Check installed dependencies
         run: python -m pip check
+      - name: Prepare synthetic CI configuration fixtures
+        run: python -m tests.ci_config_fixtures
       - name: Run tests
         run: python -m pytest --junitxml=test-results/junit.xml
       - name: Summarize test results

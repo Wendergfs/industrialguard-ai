@@ -1,4 +1,3 @@
-from tests.governance_fixtures import issue_synthetic_test_authorization
 import pytest
 import torch
 from torch import nn
@@ -15,6 +14,7 @@ from industrialguard.models.base import AnomalyOutput
 from industrialguard.models.padim import PaDiM
 from industrialguard.models.patchcore import PatchCore, greedy_coreset
 from industrialguard.models.registry import create_model, list_models
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 
 class TinyBackbone(nn.Module):

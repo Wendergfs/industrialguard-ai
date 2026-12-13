@@ -1,13 +1,14 @@
 """Synthetic regression coverage for the EfficientAD checkpoint contract."""
 
 from __future__ import annotations
-from tests.governance_fixtures import issue_synthetic_test_authorization
 
 import copy
 import hashlib
 
 import pytest
 import torch
+
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 pytest.importorskip("anomalib.models.image.efficient_ad.torch_model")
 

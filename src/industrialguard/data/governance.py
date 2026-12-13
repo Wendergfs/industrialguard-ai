@@ -545,7 +545,7 @@ def validate_governance_manifest(
                     sample_id=sid,
                 )
             )
-    for _group, assignments in groups.items():
+    for assignments in groups.values():
         protected = {
             assignment for assignment in assignments if assignment[0] in _SPLIT_FOR_ROLE
         }
@@ -590,17 +590,17 @@ def validate_governance_manifest(
                 "Manifest contains a non-JSON or non-finite value.",
             )
         )
-    if isinstance(manifest.get("manifest_fingerprint"), str):
-        if (
-            actual_manifest_fingerprint is not None
-            and manifest["manifest_fingerprint"] != actual_manifest_fingerprint
-        ):
-            errors.append(
-                _err(
-                    "manifest_fingerprint_mismatch",
-                    "Declared manifest fingerprint does not match canonical content.",
-                )
+    if (
+        isinstance(manifest.get("manifest_fingerprint"), str)
+        and actual_manifest_fingerprint is not None
+        and manifest["manifest_fingerprint"] != actual_manifest_fingerprint
+    ):
+        errors.append(
+            _err(
+                "manifest_fingerprint_mismatch",
+                "Declared manifest fingerprint does not match canonical content.",
             )
+        )
     return {
         "valid": not errors,
         "errors": errors,
@@ -997,7 +997,7 @@ def load_json_object(path: str) -> dict[str, Any]:
     with open(path, encoding="utf-8") as stream:
         value = json.load(stream)
     if not isinstance(value, dict):
-        raise ValueError("Expected a JSON object")
+        raise TypeError("Expected a JSON object")
     return value
 
 

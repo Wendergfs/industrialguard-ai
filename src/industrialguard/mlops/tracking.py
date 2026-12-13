@@ -8,8 +8,9 @@ import json
 import os
 import re
 import urllib.parse
+from collections.abc import Mapping, MutableMapping
 from pathlib import Path
-from typing import Any, Mapping, MutableMapping
+from typing import Any
 from urllib.parse import urlsplit
 
 MLFLOW_BACKEND_ENV = "INDUSTRIALGUARD_MLFLOW_BACKEND"
@@ -73,7 +74,9 @@ def _validate_dagshub_environment(environ: Mapping[str, str]) -> str:
 def _validate_dagshub_artifact_uri(artifact_uri: Any) -> str:
     """Accept only DagsHub's server-managed MLflow artifact proxy URI."""
     if not isinstance(artifact_uri, str):
-        raise RuntimeError("Remote experiment has no valid artifact URI")
+        raise RuntimeError(  # noqa: TRY004 — remote metadata is invalid, not a caller type
+            "Remote experiment has no valid artifact URI"
+        )
     parsed = urlsplit(artifact_uri)
     if (
         parsed.scheme != "mlflow-artifacts"
@@ -172,7 +175,7 @@ def configure_mlflow_backend(
 
     try:
         experiment = mlflow_module.get_experiment_by_name(experiment_name)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — remote SDK exceptions vary by version
         raise RuntimeError(
             "DagsHub MLflow preflight failed before run creation "
             f"({type(exc).__name__}); check network access and account permission. "
@@ -187,7 +190,7 @@ def configure_mlflow_backend(
         try:
             mlflow_module.create_experiment(experiment_name)
             experiment = mlflow_module.get_experiment_by_name(experiment_name)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — remote SDK exceptions vary by version
             raise RuntimeError(
                 "DagsHub experiment initialization failed before run creation "
                 f"({type(exc).__name__}); credentials were omitted."
@@ -202,7 +205,7 @@ def configure_mlflow_backend(
     _validate_dagshub_artifact_uri(getattr(experiment, "artifact_location", None))
     try:
         mlflow_module.set_experiment(experiment_id=experiment.experiment_id)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — remote SDK exceptions vary by version
         raise RuntimeError(
             "DagsHub experiment selection failed before run creation "
             f"({type(exc).__name__}); credentials were omitted."

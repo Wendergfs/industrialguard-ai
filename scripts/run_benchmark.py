@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib
 import json
 import os
 import platform
@@ -75,7 +76,7 @@ def device_metadata(
     """Describe requested and resolved devices without inferring GPU use from availability."""
     if torch_module is None:
         try:
-            import torch as torch_module
+            torch_module = importlib.import_module("torch")
         except ImportError:
             torch_module = None
     cuda_available = bool(torch_module is not None and torch_module.cuda.is_available())
@@ -1340,7 +1341,7 @@ def main() -> int:
                                             str(path),
                                             artifact_path="failure_diagnostics",
                                         )
-                            except Exception as report_exc:
+                            except Exception as report_exc:  # noqa: BLE001
                                 report_error = redact_mlflow_error(report_exc)
                                 print(
                                     "Remote failure reporting also failed "

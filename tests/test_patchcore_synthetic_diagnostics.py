@@ -1,7 +1,6 @@
 """Synthetic-only regression coverage for PatchCore's engineering behavior."""
 
 from __future__ import annotations
-from tests.governance_fixtures import issue_synthetic_test_authorization
 
 import numpy as np
 import pytest
@@ -16,6 +15,7 @@ from industrialguard.models.patchcore import (
     sanitize_diagnostic_value,
     serialize_diagnostic_json,
 )
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 
 class FirstChannelBackbone(nn.Module):

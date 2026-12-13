@@ -7,7 +7,6 @@ import json
 import pytest
 import torch
 
-from tests.governance_fixtures import issue_synthetic_test_authorization
 from industrialguard.evaluation.metadata_contract import (
     EVALUATION_METADATA_SCHEMA_VERSION,
     adapt_efficientad_metadata,
@@ -18,6 +17,7 @@ from industrialguard.evaluation.metadata_contract import (
 )
 from industrialguard.evaluation.runner import evaluate_model
 from industrialguard.models.base import AnomalyOutput
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 
 class MetadataOnlyModel:

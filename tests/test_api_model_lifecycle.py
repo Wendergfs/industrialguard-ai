@@ -9,13 +9,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from industrialguard.api.config import APISettings
-from industrialguard.api.inference.mock_provider import MockInferenceProvider
 from industrialguard.api.inference.base import (
     InferenceInput,
     InferenceResult,
     ModelInfo,
 )
 from industrialguard.api.inference.lifecycle_guard import RegisteredInferenceProvider
+from industrialguard.api.inference.mock_provider import MockInferenceProvider
 from industrialguard.api.main import create_app
 from industrialguard.mlops.model_lifecycle import (
     FilesystemModelRegistry,

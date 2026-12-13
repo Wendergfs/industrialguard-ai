@@ -8,10 +8,11 @@ import os
 import re
 import shutil
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable
+from typing import Any
 
 EXPORT_SCHEMA_VERSION = 1
 EXPORT_MANIFEST_NAME = "export_manifest.json"
@@ -244,7 +245,7 @@ def export_versioned_artifacts(
                 size_bytes=source_size,
                 sha256=source_hash,
             )
-        except Exception as exc:  # preserve a report for all ordinary copy failures
+        except Exception as exc:  # noqa: BLE001 — persist all ordinary export failures
             entry.update(status="failed", error=str(exc))
             errors.append(f"Failed to copy/verify {source_rel}: {exc}")
         entries.append(entry)
@@ -352,7 +353,7 @@ def validate_export_directory(export_dir: Path) -> dict[str, Any]:
         raise ValueError("Export completion marker is not complete")
     entries = manifest.get("files")
     if not isinstance(entries, list):
-        raise ValueError("Export manifest has no file inventory")
+        raise TypeError("Export manifest has no file inventory")
     incomplete = manifest.get("missing_or_failed_artifacts", [])
     if any(
         item.get("required") or item.get("status") == "failed" for item in incomplete

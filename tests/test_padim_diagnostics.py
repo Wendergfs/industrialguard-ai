@@ -1,4 +1,3 @@
-from tests.governance_fixtures import issue_synthetic_test_authorization
 from collections import OrderedDict
 
 import pytest
@@ -9,6 +8,7 @@ from torch import nn
 from industrialguard.models.backbones import ResNetFeatureExtractor, aggregate_features
 from industrialguard.models.padim import PaDiM
 from industrialguard.models.postprocessing import gaussian_smooth, image_scores
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 
 class IdentityBackbone(nn.Module):

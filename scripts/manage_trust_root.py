@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from industrialguard.data.trust_root_tools import (  # noqa: E402
+from industrialguard.data.trust_root_tools import (  # noqa: E402, RUF100
     TrustRootToolError,
     check_external_pin,
     create_unapproved_registry_candidate,

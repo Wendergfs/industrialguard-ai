@@ -36,7 +36,7 @@ EXCLUDED_PARTS = {
 ABSOLUTE_PATH_PATTERNS = (
     re.compile(
         r"(?<![A-Za-z0-9_])[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\s\"']+",
-        re.I,
+        re.IGNORECASE,
     ),
     re.compile(r"(?<!\w)/(?:home|Users)/[^\s\"']+"),
 )

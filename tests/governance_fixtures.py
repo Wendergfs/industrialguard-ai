@@ -13,9 +13,9 @@ from pathlib import Path
 from types import MappingProxyType
 
 from industrialguard.data.governance_enforcement import (
+    _AUTHORITY,
     POLICY_VERSION,
     ExecutionAuthorization,
-    _AUTHORITY,
 )
 
 

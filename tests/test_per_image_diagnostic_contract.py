@@ -8,7 +8,6 @@ import numpy as np
 import pytest
 import torch
 
-from tests.governance_fixtures import issue_synthetic_test_authorization
 from industrialguard.evaluation.diagnostic_contract import (
     PER_IMAGE_DIAGNOSTIC_SCHEMA_VERSION,
     build_per_image_diagnostic,
@@ -16,6 +15,7 @@ from industrialguard.evaluation.diagnostic_contract import (
 )
 from industrialguard.evaluation.runner import evaluate_model
 from industrialguard.models.base import AnomalyOutput
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 
 @pytest.mark.parametrize("model_name", ["padim", "patchcore", "efficientad"])

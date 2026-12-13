@@ -9,7 +9,6 @@ from torch.utils.data import DataLoader
 
 from industrialguard.data.discovery import ImageRecord
 from industrialguard.data.torch_dataset import IndustrialAnomalyDataset
-from tests.governance_fixtures import issue_synthetic_test_authorization
 from industrialguard.data.transforms import evaluation_transform
 from industrialguard.models.efficientad import (
     EfficientAD,
@@ -17,6 +16,7 @@ from industrialguard.models.efficientad import (
     _normal_training_images,
     _preflight_normal_loader,
 )
+from tests.governance_fixtures import issue_synthetic_test_authorization
 
 
 def _batch(labels: list[int], *, label_dtype=torch.int64) -> dict[str, torch.Tensor]:
