@@ -24,7 +24,7 @@ from industrialguard.mlops.model_lifecycle import (
 )
 
 
-def test_lifecycle_api_does_not_expose_local_artifact_paths(tmp_path):
+def test_lifecycle_api_does_not_expose_local_artifact_paths(tmp_path, monkeypatch):
     root = tmp_path
     checkpoint = root / "checkpoint.pt"
     checkpoint.write_bytes(b"synthetic")
@@ -78,6 +78,7 @@ def test_lifecycle_api_does_not_expose_local_artifact_paths(tmp_path):
         "metric_provenance": "test",
     }
     FilesystemModelRegistry(root, root / "model_registry").register(manifest)
+    monkeypatch.chdir(root)
     app = create_app(
         settings=APISettings(
             app_env="test",
@@ -87,7 +88,6 @@ def test_lifecycle_api_does_not_expose_local_artifact_paths(tmp_path):
         ),
         inference_provider=MockInferenceProvider(),
     )
-    app.state.project_root = root
     with TestClient(app) as client:
         versions = client.get("/api/v1/models/padim/versions")
         detail = client.get("/api/v1/models/padim/versions/1")
@@ -195,7 +195,9 @@ def test_real_inference_guard_requires_exact_registered_pair(tmp_path):
 
     provider = Provider()
     guarded = RegisteredInferenceProvider(
-        provider, tmp_path, tmp_path / "model_registry"
+        provider,
+        tmp_path,
+        registry=FilesystemModelRegistry(tmp_path, tmp_path / "model_registry"),
     )
     listed = guarded.list_models()[0]
     assert listed.version == "phase12:1"

@@ -1,0 +1,32 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "tubes",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "fusion_config_sha256": "1a9f076d78a800cb59bbfb4c636455a5f6ce8daa8ec8b7dba52ae20b95cd5a11",
+  "image_center": 66.06924629211426,
+  "image_scale": 77.93421372041702,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 15.772920188688715,
+  "image_threshold_raw": 1295.319379272461,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "model_name": "ensemble",
+  "pixel_center": 0.22285650670528412,
+  "pixel_count": 786432,
+  "pixel_scale": 1.008489124533534,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 92.48626102463822,
+  "pixel_threshold_raw": 93.49424491882259,
+  "quantile": 0.995,
+  "sample_count": 12,
+  "sample_ids_sha256": "069b412cd64d5c79d3fcba87ddd9e564bbdb4bdaede5eb28fea5aab523342885",
+  "schema_version": 1,
+  "source_calibration_sha256": [
+    "0438b796618eb873d644715782daf9ff4db6a1a17ce88f23e98b0fb947d814db",
+    "3b45aaf0b75a607656ee40c408d31dbb24e87bb8c00f815a18e126696f2e7f09"
+  ]
+}

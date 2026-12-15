@@ -11,7 +11,7 @@ WORKDIR /app
 
 RUN groupadd --system app \
     && useradd --system --gid app --home-dir /app app \
-    && mkdir -p /var/lib/industrialguard/inspection-artifacts /var/lib/industrialguard/mlflow \
+    && mkdir -p /var/lib/industrialguard/inspection-artifacts \
     && chown -R app:app /var/lib/industrialguard
 
 COPY requirements-api-docker.txt ./requirements-api-docker.txt
@@ -25,6 +25,8 @@ COPY src/industrialguard/anomaly ./src/industrialguard/anomaly
 COPY src/industrialguard/models ./src/industrialguard/models
 COPY src/industrialguard/mlops/__init__.py ./src/industrialguard/mlops/__init__.py
 COPY src/industrialguard/mlops/model_lifecycle.py ./src/industrialguard/mlops/model_lifecycle.py
+COPY src/industrialguard/mlops/tracking.py ./src/industrialguard/mlops/tracking.py
+COPY src/industrialguard/mlops/dagshub_registry.py ./src/industrialguard/mlops/dagshub_registry.py
 
 USER app:app
 EXPOSE 8000

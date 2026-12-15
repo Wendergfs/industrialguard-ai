@@ -95,3 +95,6 @@ The project currently logs `.pt` checkpoints as ordinary artifacts, not as MLflo
 The DagsHub endpoint, team permissions, artifact quota, three-account concurrency, remote artifact upload/download, Registry aliases, and remote failure recovery have not been verified by this implementation. This phase performs no DagsHub API calls, does not migrate historical local SQLite data, and creates no remote experiment or run. Test those properties with synthetic runs in a later, explicitly authorized validation phase.
 
 References: [DagsHub MLflow integration and authentication](https://dagshub.com/docs/integration_guide/mlflow_tracking/), [DagsHub experiment tracking and Colab Secrets](https://dagshub.com/docs/feature_guide/experiment_tracking/), [MLflow artifact proxy modes](https://mlflow.org/docs/latest/tracking/server/), and [Google Colab notebook sharing](https://research.google.com/colaboratory/faq.html).
+# Superseded for current execution by [Phase 15.2](phase15/PHASE15_2_DAGSHUB_MLFLOW.md).
+
+This document preserves the earlier optional DagsHub/local SQLite design as a historical record. Current source defaults to DagsHub and rejects local MLflow selection; follow the Phase 15.2 instructions for new executions.

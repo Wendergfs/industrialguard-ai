@@ -1,0 +1,22 @@
+{
+  "acceptance_status": "pending",
+  "archive_sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+  "canonical_split_sha256": "9783e4f5e1bf8a2431ee4e65558e71ba8b6c842dafdfdd1d1275f0e7981f2636",
+  "fields": {
+    "MPDD_overlap": "not checked",
+    "acquisition_conditions": "not supplied",
+    "annotation_adjudication": "not independently verified",
+    "archive_sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+    "collection_methodology": "not supplied",
+    "human_review_evidence": "not supplied",
+    "license_usage_restrictions": "not verified",
+    "per_sample_transformation_history": "not available",
+    "remote_usage_history": "unavailable; no DagsHub request made",
+    "source": "MVTec AD identity in project config; authoritative owner evidence missing"
+  },
+  "inventory_sha256": "7358dfde8d80c1be5d9e224710549c366d0e89ba956a24649b9a236e30617e73",
+  "manifest_sha256": "b06704735a4da0f17aa761708be7714bcf679dbf8d63715fa1483cc0c9e151e7",
+  "note": "Unknown facts are not fabricated; authoritative source/license and human evidence review remain required.",
+  "schema": "industrialguard.mvtec-provenance/v1",
+  "source_dataset": "MVTec AD official distribution"
+}

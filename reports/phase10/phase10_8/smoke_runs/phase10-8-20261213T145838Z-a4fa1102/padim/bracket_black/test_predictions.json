@@ -1,0 +1,476 @@
+[
+  {
+    "image_score": 842.5068359375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "b6ef5aabca8160e22139e930"
+  },
+  {
+    "image_score": 1563.013427734375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "0cdfb0bbbc749f93ab4cf404"
+  },
+  {
+    "image_score": 1056.3759765625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "15ab7f6db0c8ebf1a3a598f8"
+  },
+  {
+    "image_score": 266.51226806640625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "343c84b92a39570b178bbdfb"
+  },
+  {
+    "image_score": 377.5299377441406,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "1b74e7dba2759508e574d430"
+  },
+  {
+    "image_score": 314.373046875,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "e76bd3046177e128112b5c3b"
+  },
+  {
+    "image_score": 14273.291015625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "6646f89f8c851564d5792fa6"
+  },
+  {
+    "image_score": 2430.21435546875,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "30a44a704d70d6975479a7af"
+  },
+  {
+    "image_score": 1043.0152587890625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "ad6a7df0e64602eb8e9b00ff"
+  },
+  {
+    "image_score": 524.91796875,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "0e492183fb8867faec1df5ca"
+  },
+  {
+    "image_score": 1092.1297607421875,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "eab5843b5631f19f64cf6a8f"
+  },
+  {
+    "image_score": 531.0859375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "1598efb82d325cd0b044dc6b"
+  },
+  {
+    "image_score": 22200.7109375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "cf04c12064eeda7d2d65cb36"
+  },
+  {
+    "image_score": 918.537109375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "5f7335bff6a005400c1e599f"
+  },
+  {
+    "image_score": 1474.3238525390625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "65122c6de7a641de5100b6d7"
+  },
+  {
+    "image_score": 19060.625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "a876e2d5afa47edbaf814076"
+  },
+  {
+    "image_score": 646.300048828125,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "02dacd93f51cfbb61b60bef2"
+  },
+  {
+    "image_score": 150970.4375,
+    "label": 0,
+    "prediction": 1,
+    "sample_id": "a75464df54d6e3f4549693e1"
+  },
+  {
+    "image_score": 921.8966674804688,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "fe6be84b0c0091998c558866"
+  },
+  {
+    "image_score": 683.0672607421875,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "288e7f95761a2bb55c6f74e5"
+  },
+  {
+    "image_score": 94472.25,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "65441a31352808b40c188d3f"
+  },
+  {
+    "image_score": 415.8506774902344,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "9d5f5fba74b66ba53f52f3a3"
+  },
+  {
+    "image_score": 19756.2109375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "a61b1a8ca1ba85a54b1bb0e7"
+  },
+  {
+    "image_score": 384.0566101074219,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "7788e7f07f470fc2b8be0e45"
+  },
+  {
+    "image_score": 538291.6875,
+    "label": 0,
+    "prediction": 1,
+    "sample_id": "5db0d58dbaba2b55eb1fe4de"
+  },
+  {
+    "image_score": 6054.79345703125,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "357cd504422e5d6425e9c8ff"
+  },
+  {
+    "image_score": 2758.30224609375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "f861a7af8540c6cae19ab323"
+  },
+  {
+    "image_score": 2388.724609375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "f18003b2c6a81609ee7206ff"
+  },
+  {
+    "image_score": 1031.7205810546875,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "d799c8878d1c2b630a3588ca"
+  },
+  {
+    "image_score": 674.8980712890625,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "f6a8573e412342f49e5c51ea"
+  },
+  {
+    "image_score": 407.380615234375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "9f8955eead0c77613db67f48"
+  },
+  {
+    "image_score": 285.07464599609375,
+    "label": 0,
+    "prediction": 0,
+    "sample_id": "e8ea02036687dcc82fc3e45f"
+  },
+  {
+    "image_score": 9576.833984375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "8ba06e2f86bc8ea6837ebf10"
+  },
+  {
+    "image_score": 8091.5517578125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "c672fd2d18ec8ff66530b17d"
+  },
+  {
+    "image_score": 15909.8212890625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "b259483141edc12798b882ea"
+  },
+  {
+    "image_score": 216891.078125,
+    "label": 1,
+    "prediction": 1,
+    "sample_id": "9580d80b92c0ab9052d9197b"
+  },
+  {
+    "image_score": 10422.0224609375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "7275aa5d4ac8f85d4e8650f5"
+  },
+  {
+    "image_score": 19423.951171875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "239e4b1cf9ab8f0423c380aa"
+  },
+  {
+    "image_score": 189780.625,
+    "label": 1,
+    "prediction": 1,
+    "sample_id": "355f73b0121a4968e8218553"
+  },
+  {
+    "image_score": 19800.677734375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "0052061e2ddff40564b6dbe5"
+  },
+  {
+    "image_score": 12218.896484375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "4d8c53af8f298b684252d32c"
+  },
+  {
+    "image_score": 99152.703125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "10c19eae4296bab3487d14a7"
+  },
+  {
+    "image_score": 9483.5517578125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "0e577289fac6ebbcfbbc1ef4"
+  },
+  {
+    "image_score": 3428.4013671875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "80c3ebda5cb7178520dcb8f0"
+  },
+  {
+    "image_score": 1903.436279296875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "3bc8b341d9bef2c798d35968"
+  },
+  {
+    "image_score": 10837.8427734375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "34a84c620e83ed7d202a9d1a"
+  },
+  {
+    "image_score": 821.0819091796875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "a321c476cea49330513affad"
+  },
+  {
+    "image_score": 2067.168701171875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "0783a27acd37820f9c6a3102"
+  },
+  {
+    "image_score": 2232.61767578125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "39c95eb2604ed7485996f874"
+  },
+  {
+    "image_score": 46344.96875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "3dd042ec9b8ff2c3d178b7f7"
+  },
+  {
+    "image_score": 76000.1640625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "255dab6602654389c596f265"
+  },
+  {
+    "image_score": 1035896.9375,
+    "label": 1,
+    "prediction": 1,
+    "sample_id": "6babce40b2ea32e54eb702cc"
+  },
+  {
+    "image_score": 717.5005493164062,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "73d6fb4e7afad78b385a9a6d"
+  },
+  {
+    "image_score": 2636.008544921875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "d8ffe671e9ee7524bb0f0fe4"
+  },
+  {
+    "image_score": 3739.90869140625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "3ac3608ad78cce2529e4297e"
+  },
+  {
+    "image_score": 1630.9722900390625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "8fca6442c76a019ffa300e0e"
+  },
+  {
+    "image_score": 1640.24755859375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "56b76ba2e69ab44b1d9e7c79"
+  },
+  {
+    "image_score": 2032.7510986328125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "f26b0445927412dc094754a2"
+  },
+  {
+    "image_score": 13465.876953125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "f3a3bd427aa33cb3abb4b173"
+  },
+  {
+    "image_score": 6437.619140625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "86f4fd6ccddcb35f1f916c08"
+  },
+  {
+    "image_score": 4188.8271484375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "b830c8b62f4483bca692b98c"
+  },
+  {
+    "image_score": 6426.4365234375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "2cfe56e53f41a01d70cc51e6"
+  },
+  {
+    "image_score": 1971.5751953125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "ee005ce3f631fc0234dc5331"
+  },
+  {
+    "image_score": 11234.0703125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "2f16ebd3c5d4eaf7f1e53fb0"
+  },
+  {
+    "image_score": 3564.795166015625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "072232686eb3506f737e48a8"
+  },
+  {
+    "image_score": 7297.708984375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "58da682f4269d630ab14bc67"
+  },
+  {
+    "image_score": 5715.392578125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "28dc9b68d064b3c28f22c57b"
+  },
+  {
+    "image_score": 15755.5263671875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "f6b99a48a732cda744090cc4"
+  },
+  {
+    "image_score": 6479.0537109375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "9081a6762615a699887de96a"
+  },
+  {
+    "image_score": 4833.0791015625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "a5cbe24e6547570f55f957e3"
+  },
+  {
+    "image_score": 2258.348876953125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "b9bd24af69d9e66209ab1720"
+  },
+  {
+    "image_score": 4993.373046875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "ec03c85f74fd3ad8032a47fa"
+  },
+  {
+    "image_score": 8343.2734375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "19c257858134a4c76a370037"
+  },
+  {
+    "image_score": 5025.34521484375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "1c9c44dc17780d3df7ffb4ae"
+  },
+  {
+    "image_score": 3812.17041015625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "5242777defc9c46474bb7c33"
+  },
+  {
+    "image_score": 7648.49755859375,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "077358418f729c77f3a5de0f"
+  },
+  {
+    "image_score": 7212.1806640625,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "fe319d5bcc52376238f074c9"
+  },
+  {
+    "image_score": 5900.20654296875,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "f6d9955e92f3e49b52ff7686"
+  },
+  {
+    "image_score": 11301.251953125,
+    "label": 1,
+    "prediction": 0,
+    "sample_id": "5233d27234a850ac16583316"
+  }
+]

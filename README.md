@@ -122,7 +122,7 @@ The project’s own model code uses PyTorch. Optional model dependencies include
 
 ## MLflow tracking
 
-MLflow defaults to per-machine SQLite tracking. Shared DagsHub tracking is opt-in and uses a separate token for each team member; it does not change the Google Drive DVC remote. See the [Phase 8.4 DagsHub tracking guide](docs/research/phase8_4_dagshub_mlflow.md) for Windows and Colab setup, artifact URI checks, and offline operation.
+MLflow tracking and Model Registry use the shared DagsHub endpoint exclusively. Configure `MLFLOW_TRACKING_URI`, `MLFLOW_TRACKING_USERNAME`, and `MLFLOW_TRACKING_PASSWORD` for each user or execution environment. The project does not fall back to SQLite or local `mlruns` if DagsHub is unavailable. Training and inference compute remain local while runs and logged artifacts are sent to DagsHub. Historical SQLite stores remain preserved as archives, not active backends. See the [Phase 15.2 integration guide](docs/research/phase15/PHASE15_2_DAGSHUB_MLFLOW.md).
 
 ## DVC
 
@@ -170,7 +170,7 @@ Do not put these values in `.dvc/config`, Git, a notebook, or chat. Then rerun a
 
 The benchmark runner creates one immutable attempt folder per dataset/category/model/configuration. It seeds Python, NumPy, PyTorch, CUDA and DataLoader workers; records the exact selected config; uses the existing deterministic training/validation split; calibrates thresholds on validation normals; and evaluates the unchanged official test records. A failed run is retained and a retry gets a new `attempt-NNN` directory. Completed identifiers are skipped. It never overwrites prior checkpoints or results.
 
-MLflow uses a project-local SQLite database and artifact folder at `runs/mlflow/mlflow.db` and `runs/mlflow/artifacts`; no server or remote is configured. Runs are nested under one parent run per dataset invocation. Checkpoints, sanitized config, environment versions, training/evaluation logs, per-category metrics, threshold/confusion counts, and representative normal/anomalous images, masks and predicted maps are logged. Raw archive paths, local model-resource paths, credentials and user-profile paths are omitted from MLflow artifacts. Benchmark status and intermediate logs live under `runs/benchmark/`; final tables are written to `reports/benchmarks/aggregates/`. These generated files, caches and checkpoints are ignored by Git.
+Benchmark runs are nested under one parent run per dataset invocation in DagsHub. Checkpoints, sanitized config, environment versions, training/evaluation logs, per-category metrics, threshold/confusion counts, and representative diagnostic artifacts are logged remotely. Raw archive paths, local model-resource paths, credentials and user-profile paths are omitted from MLflow artifacts. If DagsHub is unavailable or authentication fails, the run fails before silently selecting local storage. Benchmark status and intermediate logs remain local under `runs/benchmark/`; final tables are written to `reports/benchmarks/aggregates/`.
 
 Install the project tooling in its local virtual environment:
 
@@ -241,13 +241,7 @@ $env:DVC_SITE_CACHE_DIR = "$PWD/.cache/dvc/site"
 
 The generated `.dvc` pointer files and shared remote configuration are intended for Git; no commit is created automatically. OAuth credentials belong only in ignored local configuration or DVC's local credential cache. Do not put secrets in `.dvc/config`.
 
-For a local-only tracking UI, start it manually from the project root when desired:
-
-```powershell
-.\.venv\Scripts\mlflow.exe ui --backend-store-uri "sqlite:///$($PWD.Path.Replace('\','/'))/runs/mlflow/mlflow.db" --host 127.0.0.1 --port 5000
-```
-
-Then open `http://127.0.0.1:5000`. The runner itself uses the local SQLite URI directly and does not start a server.
+Do not start a local MLflow UI as the project backend. Historical SQLite databases are retained for archival inspection only; current tracking and registry operations require DagsHub credentials and the shared HTTPS endpoint.
 
 ## Phase 5: first Colab benchmark - PaDiM on MPDD `bracket_black`
 

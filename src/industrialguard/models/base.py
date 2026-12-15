@@ -46,7 +46,9 @@ class BaseAnomalyModel(nn.Module, ABC):
     ) -> None:
         """Require a governance capability before any model fitting begins."""
         from industrialguard.benchmarking.phase10_scope import Phase10BenchmarkScope
-        from industrialguard.data.governance_enforcement import ExecutionAuthorization
+        from industrialguard.benchmarking.synthetic_scope import (
+            SyntheticExperimentScope,
+        )
 
         if type(authorization) is Phase10BenchmarkScope:
             if validation_authorization is not authorization:
@@ -57,6 +59,21 @@ class BaseAnomalyModel(nn.Module, ABC):
             if validation_loader is not None:
                 authorization.verify_loader(validation_loader, role="CALIBRATION")
             return
+
+        if type(authorization) is SyntheticExperimentScope:
+            if (
+                validation_loader is not None
+                and validation_authorization is not authorization
+            ):
+                raise PermissionError(
+                    "Synthetic training and normal calibration must use the same exact generated-data scope"
+                )
+            authorization.verify_loader(train_loader, role="train")
+            if validation_loader is not None:
+                authorization.verify_loader(validation_loader, role="calibration")
+            return
+
+        from industrialguard.data.governance_enforcement import ExecutionAuthorization
 
         if not isinstance(authorization, ExecutionAuthorization):
             raise PermissionError(

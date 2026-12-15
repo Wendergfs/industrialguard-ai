@@ -14,7 +14,6 @@ from industrialguard.mlops.reproducibility import (
 )
 from industrialguard.mlops.tracking import (
     benchmark_run_parameters,
-    configure_local_mlflow,
     dataset_model_macro_rows,
     experiment_id,
     latest_attempt_state,
@@ -445,12 +444,15 @@ def test_diagnostic_policy_selects_representative_or_all_rows():
 
 
 def test_mlflow_logs_to_persistent_local_store(tmp_path: Path):
+    """Exercise MLflow against isolated SQLite as a unit-test fixture only."""
     mlflow = pytest.importorskip("mlflow")
-    uri = configure_local_mlflow(
-        tmp_path,
-        mlflow,
-        experiment_name="IndustrialGuard-Phase8-Multi-Category-Benchmark",
+    uri = f"sqlite:///{(tmp_path / 'unit-test.db').as_posix()}"
+    mlflow.set_tracking_uri(uri)
+    mlflow.create_experiment(
+        "synthetic-unit-test",
+        artifact_location=(tmp_path / "artifacts").as_uri(),
     )
+    mlflow.set_experiment("synthetic-unit-test")
     assert uri.startswith("sqlite:///")
     assert Path(uri.removeprefix("sqlite:///")).is_file()
     artifact = tmp_path / "metrics.json"
@@ -459,9 +461,7 @@ def test_mlflow_logs_to_persistent_local_store(tmp_path: Path):
         mlflow.log_params({"dataset": "mpdd", "seed": 42})
         mlflow.log_metric("image_auroc", 0.9)
         mlflow.log_artifact(str(artifact))
-    experiment = mlflow.get_experiment_by_name(
-        "IndustrialGuard-Phase8-Multi-Category-Benchmark"
-    )
+    experiment = mlflow.get_experiment_by_name("synthetic-unit-test")
     run = mlflow.search_runs(experiment_ids=[experiment.experiment_id]).iloc[0]
     assert run["params.dataset"] == "mpdd"
     assert run["metrics.image_auroc"] == pytest.approx(0.9)
@@ -495,10 +495,11 @@ def test_dvc_metadata_is_not_ignored_and_archives_are_not_targets():
     assert "*.tar.xz" not in setup_script
 
 
-def test_tracking_uri_is_project_local(tmp_path: Path):
-    uri = tracking_uri(tmp_path)
-    assert uri.startswith("sqlite:///")
-    assert str(tmp_path).replace("\\", "/") in uri
+def test_tracking_uri_is_the_shared_dagshub_endpoint(tmp_path: Path):
+    assert (
+        tracking_uri(tmp_path)
+        == "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
+    )
 
 
 def test_macro_aggregation_keeps_datasets_separate_and_skips_undefined():

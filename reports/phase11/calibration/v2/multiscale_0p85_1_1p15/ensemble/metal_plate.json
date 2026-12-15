@@ -1,0 +1,32 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "metal_plate",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "fusion_config_sha256": "1a9f076d78a800cb59bbfb4c636455a5f6ce8daa8ec8b7dba52ae20b95cd5a11",
+  "image_center": 309.3218994140625,
+  "image_scale": 427.9745041305542,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 2.517598204141841,
+  "image_threshold_raw": 1386.7897424316407,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "model_name": "ensemble",
+  "pixel_center": 0.13950420916080475,
+  "pixel_count": 327680,
+  "pixel_scale": 1.0472143818587065,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 43.114888296056414,
+  "pixel_threshold_raw": 45.290035305022705,
+  "quantile": 0.995,
+  "sample_count": 5,
+  "sample_ids_sha256": "3fef1906bda94fd4433060baf44c4a95f29cf513fed5d370915cc406c5823f02",
+  "schema_version": 1,
+  "source_calibration_sha256": [
+    "5572c13cb35af5cdb990ee24b06e24e73b5d25ef6cd3a696778e20f0373c9a3e",
+    "279d21b7c3761a3c4966a78205dac635f6b8f5f30c06b671e3be30eac36c336c"
+  ]
+}

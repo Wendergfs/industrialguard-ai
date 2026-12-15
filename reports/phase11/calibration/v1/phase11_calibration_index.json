@@ -1,0 +1,76 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_role": "CALIBRATION",
+  "calibration_source": "normal-only physical MPDD TRAIN/good samples only",
+  "categories": {
+    "bracket_black": {
+      "normal_only": true,
+      "physical_split": "train",
+      "sample_count": 29,
+      "sample_ids_sha256": "b1cf9d5618579bec19e0fa02a8acfbfcf1a4287193bc284928b2b8d3dcf0b76d"
+    },
+    "bracket_brown": {
+      "normal_only": true,
+      "physical_split": "train",
+      "sample_count": 18,
+      "sample_ids_sha256": "025c6b1fd8e01cc503161ee831597fab19a10ca0349ad96706da41468a27444b"
+    },
+    "bracket_white": {
+      "normal_only": true,
+      "physical_split": "train",
+      "sample_count": 11,
+      "sample_ids_sha256": "f5841a9a17ee33e0802bf5e34a4812ea7f5b090209550ca1b93ece435e7df12d"
+    },
+    "connector": {
+      "normal_only": true,
+      "physical_split": "train",
+      "sample_count": 13,
+      "sample_ids_sha256": "14791e359657c88468659d8dd4154bcdf4c091f591b4cb60af181c5db8a5cdab"
+    },
+    "metal_plate": {
+      "normal_only": true,
+      "physical_split": "train",
+      "sample_count": 5,
+      "sample_ids_sha256": "3fef1906bda94fd4433060baf44c4a95f29cf513fed5d370915cc406c5823f02"
+    },
+    "tubes": {
+      "normal_only": true,
+      "physical_split": "train",
+      "sample_count": 12,
+      "sample_ids_sha256": "069b412cd64d5c79d3fcba87ddd9e564bbdb4bdaede5eb28fea5aab523342885"
+    }
+  },
+  "content_inventory_fingerprint_sha256": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "dataset": "MPDD",
+  "image_size": 256,
+  "phase": "11",
+  "profiles": {
+    "multiscale_0p85_1_1p15": {
+      "ensemble_weights": {
+        "padim": 0.5,
+        "patchcore": 0.5
+      },
+      "multi_scale": true,
+      "scales": [
+        0.85,
+        1.0,
+        1.15
+      ]
+    },
+    "single": {
+      "ensemble_weights": {
+        "padim": 0.5,
+        "patchcore": 0.5
+      },
+      "multi_scale": false,
+      "scales": [
+        1.0
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_run_id": "phase10-8-20261213T150230Z-707415a8",
+  "split_fingerprint_sha256": "de7e04ab27c4d66add3b98f6a9c32af957541404deb79f24e7b32f776fa43068",
+  "test_accessed": false,
+  "threshold_quantile": 0.995
+}

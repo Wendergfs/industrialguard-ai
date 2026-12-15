@@ -6,7 +6,7 @@
 |---|---|---|---|
 | PostgreSQL records | `/var/lib/postgresql/data` | Named `postgres_data` volume | No host port is published. Alembic migrations are applied by the one-shot `migrate` service. |
 | Original inspection images and anomaly-map JSON | `/var/lib/industrialguard/inspection-artifacts` | Named `inspection_artifacts` volume | API stores root-confined relative paths in PostgreSQL. The uploaded source file is retained as an inspection artifact; `UPLOAD_RETENTION_HOURS` must remain zero under the current API contract. |
-| Local MLflow metadata | `/var/lib/industrialguard/mlflow` | Named `mlflow_data` volume | API tracking backend remains explicitly local. Credentials for remote tracking are not forwarded by Compose. |
+| MLflow metadata and artifacts | DagsHub remote | No local MLflow volume | Backend-only credentials are required; local SQLite/filesystem fallback is disabled. |
 | Model checkpoints/calibration/config | `/app/reports/...`, `/app/configs/...` | Optional host bind mounts, read-only | Existing registry fingerprints remain authoritative. No artifacts are copied into the image or modified by the container. |
 
 Backend recreation and `docker compose down` preserve named volumes. Removing volumes destroys persistent data. The actual Docker-managed host directory is Engine-specific and was not available to inspect because the Engine pipe denied access.

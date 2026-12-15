@@ -1049,9 +1049,11 @@ def test_symlink_alias_to_in_root_image_is_detected_as_duplicate(tmp_path):
         pytest.skip("symlinks are unavailable on this system")
     rows[1]["image_path"] = "images/normal-alias.png"
     report = validate_validation_manifest(write_manifest(tmp_path, rows), tmp_path)
-    assert "duplicate_path" in error_codes(
-        report
-    ) or "duplicate_content" in error_codes(report)
+    assert {
+        "duplicate_file_identity",
+        "duplicate_image_content",
+        "duplicate_image_path",
+    } & error_codes(report)
 
 
 @pytest.mark.parametrize("field", ["original_path", "collection_evidence"])

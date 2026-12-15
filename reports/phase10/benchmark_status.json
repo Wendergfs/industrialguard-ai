@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "phase": "10.3",
+  "status": "EXECUTION_BLOCKED",
+  "outcome": "E",
+  "dataset": "mpdd",
+  "samples_consumed": 0,
+  "test_or_quarantined_data_accessed": false,
+  "training_or_inference_executed": false,
+  "mlflow_run_created": false,
+  "models": {
+    "padim": {
+      "status": "NOT_EXECUTED",
+      "image_metrics": null,
+      "localization_metrics": null,
+      "latency": null,
+      "memory": null,
+      "checkpoint_size": null,
+      "blockers": [
+        "No authorized and archive-bound MPDD sample scope",
+        "Configured pretrained ResNet18 weights are not cached"
+      ]
+    },
+    "patchcore": {
+      "status": "NOT_EXECUTED",
+      "image_metrics": null,
+      "localization_metrics": null,
+      "latency": null,
+      "memory": null,
+      "checkpoint_size": null,
+      "blockers": [
+        "No authorized and archive-bound MPDD sample scope",
+        "Configured pretrained ResNet18 weights are not cached"
+      ]
+    },
+    "efficientad": {
+      "status": "NOT_EXECUTED",
+      "image_metrics": null,
+      "localization_metrics": null,
+      "latency": null,
+      "memory": null,
+      "checkpoint_size": null,
+      "blockers": [
+        "No authorized and archive-bound MPDD sample scope",
+        "Teacher checkpoint is unset in model configuration",
+        "ImageNet penalty directory is unset in model configuration"
+      ]
+    }
+  },
+  "limitations": [
+    "Official MPDD README documents mixed normal/anomalous validation, but current non-quarantined project inventory exposes only normal training records and a normal-only derived validation role.",
+    "The official validation mapping discrepancy remains unresolved.",
+    "Historical MPDD TEST remains quarantined and was not accessed."
+  ],
+  "reports": [
+    "docs/research/phase10/phase10_mpdd_validation_recovery.md",
+    "docs/research/phase10/phase10_benchmark_results.md"
+  ]
+}

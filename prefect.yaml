@@ -1,0 +1,26 @@
+name: industrialguard-ai
+prefect-version: 3.0.0
+build: null
+push: null
+pull:
+  - prefect.deployments.steps.set_working_directory:
+      directory: .
+deployments:
+  - name: synthetic-docker-worker
+    version: "1"
+    tags:
+      - synthetic-only
+      - local
+    description: Local Prefect deployment for the synthetic DVC workflow.
+    entrypoint: src/industrialguard/orchestration/flows/training.py:industrialguard_training_flow
+    parameters:
+      project_root: .
+      params_file: params.yaml
+      mode: full
+    work_pool:
+      name: industrialguard-docker
+      work_queue_name: default
+      job_variables:
+        image: industrialguard-ai-pipeline:phase5
+        image_pull_policy: Never
+    schedules: []

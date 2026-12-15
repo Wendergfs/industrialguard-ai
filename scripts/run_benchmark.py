@@ -1,4 +1,4 @@
-"""Run selected, resumable model/category benchmarks with local MLflow tracking."""
+"""Run selected, resumable model/category benchmarks with DagsHub MLflow tracking."""
 
 from __future__ import annotations
 
@@ -549,8 +549,8 @@ def main() -> int:
     parser.add_argument("--threshold-quantile", type=float)
     parser.add_argument(
         "--tracking-backend",
-        choices=("local", "dagshub"),
-        help="Override INDUSTRIALGUARD_MLFLOW_BACKEND; defaults to local",
+        choices=("dagshub",),
+        help="Select the required DagsHub backend",
     )
     parser.add_argument("--mad-multiplier", type=float)
     parser.add_argument(

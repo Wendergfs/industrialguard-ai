@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "tubes",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "fusion_config_sha256": null,
+  "image_center": 8369.351318359375,
+  "image_scale": 9793.095131469727,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 15.706978924732008,
+  "image_threshold_raw": 162189.29015625,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "model_name": "padim",
+  "pixel_center": 120.21511459350586,
+  "pixel_count": 786432,
+  "pixel_scale": 62.61815484924316,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 184.52785224124594,
+  "pixel_threshold_raw": 11675.008740234105,
+  "quantile": 0.995,
+  "sample_count": 12,
+  "sample_ids_sha256": "069b412cd64d5c79d3fcba87ddd9e564bbdb4bdaede5eb28fea5aab523342885",
+  "schema_version": 1,
+  "source_calibration_sha256": []
+}

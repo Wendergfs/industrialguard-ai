@@ -8,7 +8,8 @@ from fastapi.responses import JSONResponse
 from industrialguard.api.database.session import check_database
 from industrialguard.api.schemas.common import HealthResponse, ReadyResponse
 from industrialguard.api.schemas.model import MLOpsHealthResponse
-from industrialguard.mlops.model_lifecycle import FilesystemModelRegistry, RegistryError
+from industrialguard.mlops.dagshub_registry import DagsHubModelRegistry
+from industrialguard.mlops.model_lifecycle import RegistryError
 
 router = APIRouter(tags=["health"])
 
@@ -17,30 +18,38 @@ router = APIRouter(tags=["health"])
 def mlops_health(request: Request):
     settings = request.app.state.settings
     try:
-        registry = FilesystemModelRegistry(
-            request.app.state.project_root,
-            (request.app.state.project_root / settings.phase12_registry_dir).resolve(),
-        )
-        available = registry.registry_dir.is_dir()
-        count = sum(
-            len(registry.list_versions(name, verify=False))
-            for name in ("padim", "patchcore", "ensemble")
-        )
+        registry = request.app.state.model_registry
+        if settings.app_env == "test":
+            available = registry is not None
+            count = (
+                sum(
+                    len(registry.list_versions(name, verify=False))
+                    for name in ("padim", "patchcore", "ensemble")
+                )
+                if registry is not None
+                else 0
+            )
+            tracking_store_available = False
+        else:
+            if registry is None:
+                registry = DagsHubModelRegistry(request.app.state.project_root)
+                request.app.state.model_registry = registry
+            count = sum(
+                len(registry.list_versions(name, verify=False))
+                for name in ("padim", "patchcore", "ensemble")
+            )
+            available = True
+            tracking_store_available = True
     except (RegistryError, OSError):
         count = 0
         available = False
-    tracking_store_available = (
-        request.app.state.project_root
-        / settings.phase12_mlflow_store_dir
-        / "runs"
-        / "mlflow"
-        / "mlflow.db"
-    ).is_file()
+        tracking_store_available = False
     return MLOpsHealthResponse(
         status=(
             "ok"
             if available
-            and (not settings.mlflow_tracking_enabled or tracking_store_available)
+            and tracking_store_available
+            and settings.mlflow_tracking_enabled
             else "degraded"
         ),
         tracking_backend=settings.mlflow_backend,

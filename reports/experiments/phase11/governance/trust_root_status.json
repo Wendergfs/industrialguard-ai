@@ -1,0 +1,9 @@
+{
+  "existing_project_owner_key": false,
+  "out_of_band_registry_pin": null,
+  "private_key_generated": false,
+  "public_key_fingerprint_sha256": null,
+  "reason": "No owner-controlled project key or production trust root is provisioned. A key must be generated/controlled by the project owner and its public fingerprint independently reviewed before any registry is trusted.",
+  "status": "BLOCKED_PENDING_TRUST_APPROVAL",
+  "trust_registry_candidate": null
+}

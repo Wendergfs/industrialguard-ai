@@ -36,9 +36,10 @@ class APISettings:
     phase11_minimum_region_area: int = 1
     phase11_max_loaded_models: int = 2
     phase12_registry_dir: Path = Path("reports/phase12/model_registry")
-    mlflow_backend: str = "local"
+    mlflow_backend: str = "dagshub"
+    mlflow_tracking_uri: str = "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
+    mlflow_credentials_configured: bool = False
     mlflow_tracking_enabled: bool = True
-    phase12_mlflow_store_dir: Path = Path("reports/phase12/mlflow_store")
     require_registered_model_for_real_inference: bool = True
 
     @classmethod
@@ -86,16 +87,27 @@ class APISettings:
             phase12_registry_dir=Path(
                 env.get("PHASE12_MODEL_REGISTRY", "reports/phase12/model_registry")
             ),
-            mlflow_backend=env.get("INDUSTRIALGUARD_MLFLOW_BACKEND", "local")
+            mlflow_backend=env.get("INDUSTRIALGUARD_MLFLOW_BACKEND", "dagshub")
             .strip()
             .lower(),
+            # API tests may run beside a separate MLflow SQLite fixture; never
+            # inherit that test client's process-global URI into API settings.
+            mlflow_tracking_uri=(
+                "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
+                if env.get("APP_ENV", "development").strip().lower() == "test"
+                else env.get(
+                    "MLFLOW_TRACKING_URI",
+                    "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow",
+                ).strip()
+            ),
+            mlflow_credentials_configured=bool(
+                env.get("MLFLOW_TRACKING_USERNAME", "").strip()
+                and env.get("MLFLOW_TRACKING_PASSWORD", "").strip()
+            ),
             mlflow_tracking_enabled=env.get("PHASE12_MLFLOW_TRACKING_ENABLED", "true")
             .strip()
             .lower()
             in {"1", "true", "yes"},
-            phase12_mlflow_store_dir=Path(
-                env.get("PHASE12_MLFLOW_STORE", "reports/phase12/mlflow_store")
-            ),
             require_registered_model_for_real_inference=env.get(
                 "PHASE12_REQUIRE_REGISTERED_MODEL", "true"
             )
@@ -111,10 +123,17 @@ class APISettings:
             raise ValueError("APP_ENV must be development, test, or production")
         if not self.api_host or not 1 <= self.api_port <= 65535:
             raise ValueError("API_HOST and API_PORT are invalid")
-        if self.mlflow_backend != "local":
+        if self.mlflow_backend != "dagshub":
+            raise ValueError("DagsHub is the only supported MLflow backend")
+        if (
+            self.mlflow_tracking_uri
+            != "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
+        ):
             raise ValueError(
-                "Phase 12 API currently supports explicit local MLflow only"
+                "MLFLOW_TRACKING_URI must use the configured DagsHub endpoint"
             )
+        if not self.mlflow_tracking_enabled:
+            raise ValueError("MLflow tracking cannot be disabled; DagsHub is required")
         for name in (
             "max_image_size_mb",
             "max_batch_size",
@@ -167,6 +186,10 @@ class APISettings:
             if self.inference_provider == "mock":
                 raise ValueError(
                     "The synthetic mock provider is disabled in production"
+                )
+            if not self.mlflow_credentials_configured:
+                raise ValueError(
+                    "DagsHub MLflow credentials are required in production"
                 )
 
     @property

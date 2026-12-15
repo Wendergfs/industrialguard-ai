@@ -1,0 +1,32 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "bracket_brown",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "fusion_config_sha256": "1a9f076d78a800cb59bbfb4c636455a5f6ce8daa8ec8b7dba52ae20b95cd5a11",
+  "image_center": 42.7699089050293,
+  "image_scale": 33.441938101959224,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 166.03721415073798,
+  "image_threshold_raw": 5595.376147155757,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "model_name": "ensemble",
+  "pixel_center": 0.023235343396663666,
+  "pixel_count": 1179648,
+  "pixel_scale": 0.8138213219448923,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 30.6230315550761,
+  "pixel_threshold_raw": 24.944911365508847,
+  "quantile": 0.995,
+  "sample_count": 18,
+  "sample_ids_sha256": "025c6b1fd8e01cc503161ee831597fab19a10ca0349ad96706da41468a27444b",
+  "schema_version": 1,
+  "source_calibration_sha256": [
+    "c27de679ca389a1e27bd8b80a82133a20da1301ee060333f76173cfb86b6ee6f",
+    "364830686b3d7d681596d4feb7fd8f9cd29dee6a4e55d14aa08ba05725d53872"
+  ]
+}

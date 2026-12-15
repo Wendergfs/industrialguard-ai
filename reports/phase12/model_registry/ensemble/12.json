@@ -1,0 +1,95 @@
+{
+  "calibration_artifact": {
+    "kind": "calibration",
+    "path": "reports/phase11/calibration/v2/multiscale_0p85_1_1p15/ensemble/tubes.json",
+    "sha256": "03f4f5f00f8eca8bc9356ce8985bbdd61f588359b9f5a8abc8d0cad2c0686fa6"
+  },
+  "calibration_quantile": 0.995,
+  "calibration_sample_count": 12,
+  "category": "tubes",
+  "checkpoint_artifacts": [
+    {
+      "component_model": "padim",
+      "kind": "checkpoint",
+      "path": "reports/phase10/phase10_8/runs/phase10-8-20261213T150230Z-707415a8/padim/tubes/model.pt",
+      "sha256": "e277bfacf60a7b7b4b05a1ddce80dc75b11dde8191d658e2d27c40318f366130",
+      "size_bytes": 86568775
+    },
+    {
+      "component_model": "patchcore",
+      "kind": "checkpoint",
+      "path": "reports/phase10/phase10_8/runs/phase10-8-20261213T150230Z-707415a8/patchcore/tubes/model.pt",
+      "sha256": "38e35bded3b4959f2e59eace91e867c9b5e775bf91129b1fa77e5ccbbe283230",
+      "size_bytes": 45520399
+    }
+  ],
+  "configuration": {
+    "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+    "calibration_quantile": 0.995,
+    "calibration_sample_count": 12,
+    "category": "tubes",
+    "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+    "image_size": 256,
+    "inference_scales": [
+      0.85,
+      1.0,
+      1.15
+    ],
+    "model_config": {
+      "padim": {
+        "backbone": "resnet18",
+        "covariance_epsilon": 0.0001,
+        "feature_dim": 50,
+        "patch_batch_size": 256,
+        "pretrained": true,
+        "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+        "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+        "pretrained_weights_source": "local torchvision cache",
+        "seed": 42,
+        "smoothing_sigma": 2.0
+      },
+      "patchcore": {
+        "backbone_name": "resnet18",
+        "coreset_ratio": 0.05,
+        "max_candidates": 8192,
+        "max_memory_bank": 2048,
+        "patch_stride": 4,
+        "pretrained": true,
+        "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+        "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+        "pretrained_weights_source": "local torchvision cache",
+        "query_chunk_size": 2048,
+        "seed": 42,
+        "smoothing_sigma": 2.0
+      }
+    },
+    "profile": "multiscale"
+  },
+  "configuration_fingerprint": "81fce0cda2aa027e65e5dc4555f288dab30ae4bb38109764ea49e826ba856d0b",
+  "created_at": "2026-12-13T18:57:51.622000+00:00",
+  "device": "cpu",
+  "evaluation_designation": "EXPLORATORY_TEST_REUSED_NOT_INDEPENDENT_VALIDATION",
+  "image_size": 256,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "lifecycle_status": "imported_existing_checkpoint",
+  "metric_provenance": "copied from existing Phase 11 comparison; no evaluation performed during registration",
+  "model_name": "ensemble",
+  "model_version": "12",
+  "profile": "multiscale",
+  "random_seed": 42,
+  "registry_key": "ensemble:tubes:multiscale",
+  "schema_version": 1,
+  "software": {
+    "industrialguard": "0.1.0",
+    "mlflow": "3.18.0",
+    "python": "3.14.4",
+    "torch": "2.14.0"
+  },
+  "source_evaluation_run_id": "phase11-exploratory-20261213T170312Z",
+  "source_execution_run_id": "phase10-8-20261213T150230Z-707415a8",
+  "source_mlflow_run_id": null
+}

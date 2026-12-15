@@ -1,22 +1,27 @@
-"""Import verified Phase 10/11 checkpoint-calibration pairs into Phase 12."""
+"""Migrate verified historical Phase 12 versions into DagsHub without training."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import platform
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from industrialguard.mlops.dagshub_registry import DagsHubModelRegistry
 from industrialguard.mlops.model_lifecycle import (
     FilesystemModelRegistry,
     configuration_fingerprint,
     sha256_file,
+    validate_manifest,
 )
 from industrialguard.mlops.model_tracking import (
     configure_phase12_tracking,
     log_imported_version,
+    preflight_dagshub_registry_migration,
+    register_dagshub_model_version,
 )
 
 PHASE10_RUN = "phase10-8-20261213T150230Z-707415a8"
@@ -269,14 +274,8 @@ def build_registrations(
                             "Existing model version conflicts with source artifacts: "
                             f"{model}/{counters[model]}"
                         )
-                    manifest["created_at"] = prior["created_at"]
-                    prior["device"] = source_device
-                    manifest_path.write_text(
-                        json.dumps(prior, indent=2, sort_keys=True, allow_nan=False)
-                        + "\n",
-                        encoding="utf-8",
-                    )
-                registry.register(manifest)
+                    manifest = prior
+                validate_manifest(manifest)
                 registry.verify_artifacts(manifest)
                 registrations.append((manifest, _historical_metrics(row)))
     return registrations
@@ -291,102 +290,109 @@ def _version(name: str) -> str | None:
         return None
 
 
-def main() -> int:
+def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", type=Path, default=Path.cwd())
     parser.add_argument(
-        "--no-mlflow", action="store_true", help="Create filesystem manifests only"
+        "--initialize-remote-experiment",
+        action="store_true",
+        help="Explicitly create the Phase 12 remote experiment if absent",
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=Path("reports/experiments/phase15_2/registry_migration_report.json"),
+        help="New migration report path; existing files are never overwritten",
     )
     args = parser.parse_args()
     root = args.project_root.resolve()
+    report_path = (
+        (root / args.report).resolve()
+        if not args.report.is_absolute()
+        else args.report.resolve()
+    )
+    if not report_path.is_relative_to(root) or report_path.exists():
+        raise SystemExit("Migration report path must be new and inside the project")
     registrations = build_registrations(root)
-    run_ids: dict[str, str] = {}
-    tracking_uri = None
-    if not args.no_mlflow:
-        import mlflow
+    import mlflow
 
-        tracking_uri = configure_phase12_tracking(root, mlflow)
-        for manifest, metrics in registrations:
-            manifest_path = (
-                root
-                / "reports/phase12/model_registry"
-                / manifest["model_name"]
-                / f"{manifest['model_version']}.json"
-            )
-            run_ids[manifest["registry_key"]] = log_imported_version(
-                mlflow, manifest=manifest, metrics=metrics, manifest_path=manifest_path
-            )
-    registry = FilesystemModelRegistry(root, root / "reports/phase12/model_registry")
+    tracking_uri = configure_phase12_tracking(
+        root, mlflow, initialize_remote_experiment=args.initialize_remote_experiment
+    )
+    preflight_dagshub_registry_migration(
+        mlflow, [manifest for manifest, _ in registrations]
+    )
     rows = []
-    for manifest, _ in registrations:
-        registry.resolve(manifest["model_name"], manifest["model_version"])
+    for manifest, metrics in registrations:
+        with tempfile.TemporaryDirectory(
+            prefix="industrialguard-registry-migration-"
+        ) as tmp:
+            manifest_path = Path(tmp) / "manifest.json"
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n",
+                encoding="utf-8",
+            )
+            run_id = log_imported_version(
+                mlflow,
+                manifest=manifest,
+                metrics=metrics,
+                manifest_path=manifest_path,
+                project_root=root,
+            )
+        remote_version = register_dagshub_model_version(
+            mlflow, manifest=manifest, run_id=run_id
+        )
         rows.append(
             {
                 "model_name": manifest["model_name"],
-                "version": manifest["model_version"],
-                "category": manifest["category"],
-                "profile": manifest["profile"],
-                "device": manifest["device"],
-                "checkpoint_sha256": ";".join(
+                "version": remote_version,
+                "registry_key": manifest["registry_key"],
+                "checkpoint_sha256": [
                     item["sha256"] for item in manifest["checkpoint_artifacts"]
-                ),
+                ],
                 "calibration_sha256": manifest["calibration_artifact"]["sha256"],
-                "configuration_fingerprint": manifest["configuration_fingerprint"],
                 "source_execution_run_id": manifest["source_execution_run_id"],
-                "source_mlflow_run_id": "unknown",
-                "mlflow_registration_run_id": run_ids.get(
-                    manifest["registry_key"], "not-created"
-                ),
+                "mlflow_import_run_id": run_id,
+                "training_executed": False,
                 "status": manifest["lifecycle_status"],
             }
         )
-    output = root / "reports/phase12"
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "model_versions.json").write_text(
+    remote_registry = DagsHubModelRegistry(root, client=mlflow.tracking.MlflowClient())
+    for manifest, _ in registrations:
+        remote = remote_registry.resolve(
+            manifest["model_name"], manifest["model_version"], verify=True
+        )
+        if remote.manifest["registry_key"] != manifest["registry_key"]:
+            raise RuntimeError("Remote registry read-back identity mismatch")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(
         json.dumps(
-            {
-                "schema_version": 1,
-                "tracking_uri": (
-                    "sqlite:///reports/phase12/mlflow_store/runs/mlflow/mlflow.db"
-                    if tracking_uri
-                    else None
-                ),
-                "models": rows,
-            },
+            {"schema_version": 1, "tracking_uri": tracking_uri, "models": rows},
             indent=2,
+            sort_keys=True,
             allow_nan=False,
         )
         + "\n",
         encoding="utf-8",
     )
-    import csv
-
-    with (output / "model_versions.csv").open(
-        "w", encoding="utf-8", newline=""
-    ) as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
-    (output / "validation_summary.json").write_text(
-        json.dumps(
-            {
-                "status": "passed",
-                "registered_versions": len(rows),
-                "artifact_pairs_verified": len(rows),
-                "tracking_backend": "local_mlflow"
-                if tracking_uri
-                else "filesystem_only",
-                "remote_services_contacted": False,
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
     print(
-        f"Registered/validated {len(rows)} imported model versions; backend={'local_mlflow' if tracking_uri else 'filesystem_only'}"
+        f"Migrated/reused {len(rows)} historical model versions in DagsHub; report={report_path}"
     )
     return 0
+
+
+def main() -> int:
+    try:
+        return _main()
+    except Exception as exc:  # noqa: BLE001 - SDK errors may include request context.
+        import sys
+
+        print(
+            f"Historical registry migration failed ({type(exc).__name__}); "
+            "details omitted to protect credentials and private paths.",
+            file=sys.stderr,
+        )
+        return 1
 
 
 if __name__ == "__main__":

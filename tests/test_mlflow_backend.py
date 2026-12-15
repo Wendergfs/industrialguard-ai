@@ -13,6 +13,7 @@ from industrialguard.mlops.tracking import (
     MLFLOW_BACKEND_ENV,
     PHASE8_EXPERIMENT_NAME,
     TEAM_MEMBER_ENV,
+    configure_dagshub_client,
     configure_mlflow_backend,
     redact_mlflow_error,
     select_mlflow_backend,
@@ -60,36 +61,81 @@ class FakeMlflow:
         self.selected.append({"experiment_name": args[0], **kwargs} if args else kwargs)
 
 
-def test_backend_defaults_to_local_and_accepts_explicit_local():
-    assert select_mlflow_backend({}) == "local"
-    assert select_mlflow_backend({MLFLOW_BACKEND_ENV: "local"}) == "local"
+def test_backend_defaults_to_dagshub_and_rejects_local_selection():
+    assert select_mlflow_backend({}) == "dagshub"
+    with pytest.raises(ValueError, match="local MLflow backends are disabled"):
+        select_mlflow_backend({MLFLOW_BACKEND_ENV: "local"})
 
 
-def test_local_backend_keeps_project_sqlite_and_ignores_stale_remote_uri(tmp_path):
+def test_local_backend_request_fails_without_creating_local_storage(tmp_path):
+    env = remote_environment(**{MLFLOW_BACKEND_ENV: "local"})
     mlflow = FakeMlflow()
-    uri = configure_mlflow_backend(
-        tmp_path,
-        mlflow,
-        environ=remote_environment(**{MLFLOW_BACKEND_ENV: "local"}),
-    )
-    assert uri.startswith("sqlite:///")
-    assert uri.endswith("/runs/mlflow/mlflow.db")
-    assert mlflow.tracking_uris == [uri]
-    assert mlflow.created[0][1]["artifact_location"].startswith("file:///")
+    with pytest.raises(ValueError, match="local MLflow backends are disabled"):
+        configure_mlflow_backend(tmp_path, mlflow, environ=env)
+    assert not mlflow.tracking_uris
+    assert not (tmp_path / "runs" / "mlflow").exists()
 
 
-def test_local_backend_clears_stale_experiment_id_and_sets_local_uri(tmp_path):
-    env = remote_environment(
-        **{
-            MLFLOW_BACKEND_ENV: "local",
-            "MLFLOW_EXPERIMENT_ID": "stale-remote-id",
-            "MLFLOW_EXPERIMENT_NAME": "stale-remote-name",
+def test_legacy_local_configurator_cannot_fall_back(tmp_path):
+    from industrialguard.mlops.tracking import configure_local_mlflow
+
+    with pytest.raises(RuntimeError, match="Local MLflow configuration is disabled"):
+        configure_local_mlflow(tmp_path, FakeMlflow())
+    assert not (tmp_path / "runs" / "mlflow").exists()
+
+
+def test_dagshub_initializer_runs_once_per_process(monkeypatch):
+    from industrialguard.mlops import tracking
+
+    calls = []
+    fake = SimpleNamespace(init=lambda **kwargs: calls.append(kwargs))
+    monkeypatch.setattr(tracking, "_DAGSHUB_INITIALIZED", False)
+    monkeypatch.setattr(tracking.importlib, "import_module", lambda name: fake)
+    tracking._initialize_dagshub_once()
+    tracking._initialize_dagshub_once()
+    assert calls == [
+        {
+            "repo_owner": "Wendergfs",
+            "repo_name": "industrialguard-ai",
+            "mlflow": True,
         }
+    ]
+
+
+def test_registry_transport_configuration_does_not_select_or_create_experiment():
+    class TransportOnly(FakeMlflow):
+        def get_experiment_by_name(self, name):
+            pytest.fail(
+                "Registry transport setup must not query/initialize an experiment"
+            )
+
+        def create_experiment(self, name, **kwargs):
+            pytest.fail("Registry transport setup must not create an experiment")
+
+    mlflow = TransportOnly()
+    uri = configure_dagshub_client(mlflow, environ=remote_environment())
+    assert uri == DAGSHUB_TRACKING_URI
+    assert mlflow.tracking_uris == [DAGSHUB_TRACKING_URI]
+    assert mlflow.registry_uris == [DAGSHUB_TRACKING_URI]
+
+
+def test_compose_passes_dagshub_credentials_only_to_backend():
+    compose = (Path(__file__).resolve().parents[1] / "docker-compose.yml").read_text(
+        encoding="utf-8"
     )
-    configure_mlflow_backend(tmp_path, FakeMlflow(), environ=env)
-    assert env["MLFLOW_TRACKING_URI"].startswith("sqlite:///")
-    assert env["MLFLOW_EXPERIMENT_NAME"] == PHASE8_EXPERIMENT_NAME
-    assert "MLFLOW_EXPERIMENT_ID" not in env
+    services = compose.split("services:", 1)[1].split("\nvolumes:\n", 1)[0]
+    backend = services.split("  backend:", 1)[1].split("  frontend:", 1)[0]
+    before_backend = services.split("  backend:", 1)[0]
+    frontend = services.split("  frontend:", 1)[1]
+    assert "MLFLOW_TRACKING_USERNAME:" in backend
+    assert "MLFLOW_TRACKING_PASSWORD:" in backend
+    assert (
+        "MLFLOW_TRACKING_URI: https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
+        in backend
+    )
+    assert "MLFLOW_TRACKING_USERNAME" not in before_backend + frontend
+    assert "MLFLOW_TRACKING_PASSWORD" not in before_backend + frontend
+    assert "mlflow_data" not in compose
 
 
 def test_dagshub_selects_shared_experiment_and_managed_artifact_uri(tmp_path):

@@ -1,0 +1,1220 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "content_inventory_fingerprint_sha256": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "dataset": "MPDD",
+  "effective_configuration": {
+    "batch_size": 2,
+    "calibration_fraction": 0.1,
+    "categories": [
+      "bracket_black",
+      "bracket_brown",
+      "bracket_white",
+      "connector",
+      "metal_plate",
+      "tubes"
+    ],
+    "device": "cpu",
+    "image_size": 256,
+    "models": [
+      "padim",
+      "patchcore"
+    ],
+    "seed": 42,
+    "threshold_quantile": 0.995
+  },
+  "efficientad_status": "not run: Teacher checkpoint and ImageNet penalty-image directory unavailable",
+  "environment": {
+    "available_ram_bytes": 3931615232,
+    "cpu_count": 12,
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "cuda_available": false,
+    "dependency_versions": {
+      "Pillow": "12.3.0",
+      "anomalib": "2.7.0",
+      "numpy": "2.4.6",
+      "psutil": "7.2.2",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "torch": "2.14.0",
+      "torchmetrics": "1.9.0",
+      "torchvision": "0.29.2"
+    },
+    "numpy": "2.4.6",
+    "peak_memory_note": "GPU peak allocation is recorded per result when CUDA is available; CPU peak memory is not measured by this runner.",
+    "pillow": "12.3.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "torch": "2.14.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "total_ram_bytes": 16890978304
+  },
+  "failures": [],
+  "inventory_fingerprint": "4ecc765d32cacbe034db01f56a80b86642bbecd3fdff5e31d26a0c77de81cdeb",
+  "model_summaries": {
+    "padim": {
+      "completed_categories": 6,
+      "macro_aupro": 0.4749193902776365,
+      "macro_image_auroc": 0.7562251703288471,
+      "macro_pixel_auroc": 0.8124878446391101,
+      "mean_checkpoint_size_bytes": 86569671.0,
+      "mean_latency_ms": 109.4221167343979
+    },
+    "patchcore": {
+      "completed_categories": 6,
+      "macro_aupro": 0.7275293406443928,
+      "macro_image_auroc": 0.43141988512893287,
+      "macro_pixel_auroc": 0.9252463760579134,
+      "mean_checkpoint_size_bytes": 45521295.0,
+      "mean_latency_ms": 46.578383286638804
+    }
+  },
+  "phase": "10.8",
+  "protocol": {
+    "calibration": "normal-only normal_quantile; thresholds fixed before TEST prediction",
+    "selection_rule": "macro image AUROC, then pixel AUROC, AUPRO, lower latency, smaller checkpoint",
+    "test": "official TEST used for model comparison and selection; not independent post-selection evaluation",
+    "train": "official train/good only; calibration samples excluded from fitting"
+  },
+  "results": [
+    {
+      "category": "bracket_black",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone": "resnet18",
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 29,
+        "test_anomalous": 47,
+        "test_normal": 32,
+        "train_normal": 260
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.7606382978723404,
+        "average_precision": 0.7403046210733453,
+        "confusion": {
+          "fn": 44,
+          "fp": 2,
+          "tn": 30,
+          "tp": 3
+        },
+        "f1": 0.11538461538461539,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.6,
+        "recall": 0.06382978723404255,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "padim",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "0fcadf3029ce3d8275bed848092d854f9950fee6d6a0f3574f57d4c7ae324a53",
+        "checkpoint_size_bytes": 86574471,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1256742912,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 32.911188300233334,
+        "median_inference_latency_ms_per_image": 53.06665017269552,
+        "p95_inference_latency_ms_per_image": 62.429949874058366,
+        "throughput_images_per_second": 19.165525725231788
+      },
+      "pixel": {
+        "aupro": 0.5613821712407668,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.827698850486793,
+        "average_precision": 0.0030613950579580725,
+        "confusion": {
+          "fn": 4344,
+          "fp": 50480,
+          "tn": 5122326,
+          "tp": 194
+        },
+        "dice": 0.007027457799029197,
+        "false_positive_background_pixels": 50480,
+        "ground_truth_defect_pixels": 4538,
+        "iou": 0.003526118724780981,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.0038283932588704266,
+        "predicted_defect_pixels": 50674,
+        "recall": 0.04275011018069634,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 29,
+        "image": 142059.16132812496,
+        "method": "normal_quantile",
+        "pixel": 1768.954833984375,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "bracket_brown",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone": "resnet18",
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 18,
+        "test_anomalous": 51,
+        "test_normal": 26,
+        "train_normal": 167
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.9600301659125189,
+        "average_precision": 0.9500730097556979,
+        "confusion": {
+          "fn": 33,
+          "fp": 1,
+          "tn": 25,
+          "tp": 18
+        },
+        "f1": 0.5142857142857142,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.9473684210526315,
+        "recall": 0.35294117647058826,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "padim",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "419f68c969949ed1da637d19b8ecab584122fdb081a530741371d84ae197bd82",
+        "checkpoint_size_bytes": 86570951,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1236979712,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 30.738883699756116,
+        "median_inference_latency_ms_per_image": 133.6034000851214,
+        "p95_inference_latency_ms_per_image": 230.183759983629,
+        "throughput_images_per_second": 7.160832092647628
+      },
+      "pixel": {
+        "aupro": 0.26397407315132876,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.6834942024623598,
+        "average_precision": 0.00835489108171276,
+        "confusion": {
+          "fn": 18222,
+          "fp": 492718,
+          "tn": 4530471,
+          "tp": 4861
+        },
+        "dice": 0.018672382466936324,
+        "false_positive_background_pixels": 492718,
+        "ground_truth_defect_pixels": 23083,
+        "iou": 0.00942417715359218,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.009769302964956319,
+        "predicted_defect_pixels": 497579,
+        "recall": 0.21058787852532165,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 18,
+        "image": 341578.30628906225,
+        "method": "normal_quantile",
+        "pixel": 1300.975341796875,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "bracket_white",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone": "resnet18",
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 11,
+        "test_anomalous": 30,
+        "test_normal": 30,
+        "train_normal": 99
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.9244444444444444,
+        "average_precision": 0.9113795170829168,
+        "confusion": {
+          "fn": 6,
+          "fp": 4,
+          "tn": 26,
+          "tp": 24
+        },
+        "f1": 0.8275862068965517,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.8571428571428571,
+        "recall": 0.8,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "padim",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "06592981c0d7a4f9ac0767415d53250e2f4b823a0e0fd6bb76641bb8211c2e99",
+        "checkpoint_size_bytes": 86568391,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1036050432,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 22.232695899903774,
+        "median_inference_latency_ms_per_image": 119.98340010177344,
+        "p95_inference_latency_ms_per_image": 161.45729995332658,
+        "throughput_images_per_second": 8.174549408839303
+      },
+      "pixel": {
+        "aupro": 0.2693434727736885,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.7731069033378031,
+        "average_precision": 0.0008611430539584007,
+        "confusion": {
+          "fn": 916,
+          "fp": 453574,
+          "tn": 3477441,
+          "tp": 229
+        },
+        "dice": 0.0010067084589887197,
+        "false_positive_background_pixels": 453574,
+        "ground_truth_defect_pixels": 1145,
+        "iou": 0.0005036077225715222,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.0005046242532552672,
+        "predicted_defect_pixels": 453803,
+        "recall": 0.2,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 11,
+        "image": 18107.360937499994,
+        "method": "normal_quantile",
+        "pixel": 920.644287109375,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "connector",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone": "resnet18",
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 13,
+        "test_anomalous": 14,
+        "test_normal": 30,
+        "train_normal": 115
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.75,
+        "average_precision": 0.506209976813692,
+        "confusion": {
+          "fn": 14,
+          "fp": 0,
+          "tn": 30,
+          "tp": 0
+        },
+        "f1": 0.0,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": null,
+        "recall": 0.0,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "padim",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "a1e784893e00f0fc664b2dcf76b4685f1434699c04d9d238aeef14d1a608a276",
+        "checkpoint_size_bytes": 86568967,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 972271616,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 27.865250600036234,
+        "median_inference_latency_ms_per_image": 123.18460003007203,
+        "p95_inference_latency_ms_per_image": 175.34935008734465,
+        "throughput_images_per_second": 7.586844585212187
+      },
+      "pixel": {
+        "aupro": 0.5971652718792749,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.8713891567387805,
+        "average_precision": 0.03591436920638182,
+        "confusion": {
+          "fn": 14402,
+          "fp": 15364,
+          "tn": 2852502,
+          "tp": 1316
+        },
+        "dice": 0.08123958269028952,
+        "false_positive_background_pixels": 15364,
+        "ground_truth_defect_pixels": 15718,
+        "iou": 0.04233961778521331,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.0788968824940048,
+        "predicted_defect_pixels": 16680,
+        "recall": 0.08372566484285532,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 13,
+        "image": 1803526.7015624992,
+        "method": "normal_quantile",
+        "pixel": 6935.01416015625,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "metal_plate",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone": "resnet18",
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 5,
+        "test_anomalous": 71,
+        "test_normal": 26,
+        "train_normal": 49
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.5747562296858071,
+        "average_precision": 0.8135832616528851,
+        "confusion": {
+          "fn": 39,
+          "fp": 5,
+          "tn": 21,
+          "tp": 32
+        },
+        "f1": 0.5925925925925926,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.8648648648648649,
+        "recall": 0.4507042253521127,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "padim",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "f0c0d5955bf56c91aa3c05c0f93c12ad721f63e0337a265ca6155ae2b14d71b7",
+        "checkpoint_size_bytes": 86566471,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1420431360,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 9.986151800025254,
+        "median_inference_latency_ms_per_image": 122.66075005754828,
+        "p95_inference_latency_ms_per_image": 162.23750007338822,
+        "throughput_images_per_second": 8.015460682676009
+      },
+      "pixel": {
+        "aupro": 0.7061992614084744,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.9118123389172921,
+        "average_precision": 0.4689028166296126,
+        "confusion": {
+          "fn": 583709,
+          "fp": 143131,
+          "tn": 5463195,
+          "tp": 166957
+        },
+        "dice": 0.31478929139084083,
+        "false_positive_background_pixels": 143131,
+        "ground_truth_defect_pixels": 750666,
+        "iou": 0.18679521188815804,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.5384181264673255,
+        "predicted_defect_pixels": 310088,
+        "recall": 0.2224118316268487,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 5,
+        "image": 1971835.74625,
+        "method": "normal_quantile",
+        "pixel": 54689.015625,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "tubes",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone": "resnet18",
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 12,
+        "test_anomalous": 69,
+        "test_normal": 32,
+        "train_normal": 110
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.5674818840579711,
+        "average_precision": 0.7604099472812703,
+        "confusion": {
+          "fn": 53,
+          "fp": 4,
+          "tn": 28,
+          "tp": 16
+        },
+        "f1": 0.3595505617977528,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.8,
+        "recall": 0.2318840579710145,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "padim",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "e277bfacf60a7b7b4b05a1ddce80dc75b11dde8191d658e2d27c40318f366130",
+        "checkpoint_size_bytes": 86568775,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1420546048,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 24.736193399876356,
+        "median_inference_latency_ms_per_image": 104.03389995917678,
+        "p95_inference_latency_ms_per_image": 139.05079988762736,
+        "throughput_images_per_second": 9.40438097929072
+      },
+      "pixel": {
+        "aupro": 0.4514520912122856,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.8074256158916319,
+        "average_precision": 0.02156019864267668,
+        "confusion": {
+          "fn": 53237,
+          "fp": 68239,
+          "tn": 6496984,
+          "tp": 676
+        },
+        "dice": 0.011007262187774775,
+        "false_positive_background_pixels": 68239,
+        "ground_truth_defect_pixels": 53913,
+        "iou": 0.00553408867640317,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.009809185228179642,
+        "predicted_defect_pixels": 68915,
+        "recall": 0.012538719789290153,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 12,
+        "image": 176344.66773437502,
+        "method": "normal_quantile",
+        "pixel": 11857.4814453125,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "bracket_black",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone_name": "resnet18",
+          "coreset_ratio": 0.05,
+          "max_candidates": 8192,
+          "max_memory_bank": 2048,
+          "patch_stride": 4,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "query_chunk_size": 2048,
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 29,
+        "test_anomalous": 47,
+        "test_normal": 32,
+        "train_normal": 260
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.59375,
+        "average_precision": 0.6531522127974317,
+        "confusion": {
+          "fn": 46,
+          "fp": 1,
+          "tn": 31,
+          "tp": 1
+        },
+        "f1": 0.04081632653061224,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.5,
+        "recall": 0.02127659574468085,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "patchcore",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "7df3abed0351f4f6fa89a911fc5731aeb9112d58ac47d45cd754903c55067d9c",
+        "checkpoint_size_bytes": 45526095,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1201950720,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 43.03471400029957,
+        "median_inference_latency_ms_per_image": 45.369850005954504,
+        "p95_inference_latency_ms_per_image": 55.3900001104921,
+        "throughput_images_per_second": 23.919563886525125
+      },
+      "pixel": {
+        "aupro": 0.5819468928592396,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.8995259497780266,
+        "average_precision": 0.004989147085082959,
+        "confusion": {
+          "fn": 4314,
+          "fp": 43572,
+          "tn": 5129234,
+          "tp": 224
+        },
+        "dice": 0.009268837671204535,
+        "false_positive_background_pixels": 43572,
+        "ground_truth_defect_pixels": 4538,
+        "iou": 0.00465599667428809,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.0051146223399397206,
+        "predicted_defect_pixels": 43796,
+        "recall": 0.0493609519612164,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 29,
+        "image": 7.96309383392334,
+        "method": "normal_quantile",
+        "pixel": 6.494327545166016,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "bracket_brown",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone_name": "resnet18",
+          "coreset_ratio": 0.05,
+          "max_candidates": 8192,
+          "max_memory_bank": 2048,
+          "patch_stride": 4,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "query_chunk_size": 2048,
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 18,
+        "test_anomalous": 51,
+        "test_normal": 26,
+        "train_normal": 167
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.358974358974359,
+        "average_precision": 0.6262581102225105,
+        "confusion": {
+          "fn": 44,
+          "fp": 2,
+          "tn": 24,
+          "tp": 7
+        },
+        "f1": 0.23333333333333334,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.7777777777777778,
+        "recall": 0.13725490196078433,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "patchcore",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "b69cdf705333f38b35a3af0e6b509496cf442ca14e1d9f320c30f528331380be",
+        "checkpoint_size_bytes": 45522575,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1164361728,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 16.846372900065035,
+        "median_inference_latency_ms_per_image": 45.79499992541969,
+        "p95_inference_latency_ms_per_image": 62.60329997166991,
+        "throughput_images_per_second": 23.050767952718736
+      },
+      "pixel": {
+        "aupro": 0.8403937283580947,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.9359659357716499,
+        "average_precision": 0.03648015744782533,
+        "confusion": {
+          "fn": 21985,
+          "fp": 36177,
+          "tn": 4987012,
+          "tp": 1098
+        },
+        "dice": 0.03638291527220915,
+        "false_positive_background_pixels": 36177,
+        "ground_truth_defect_pixels": 23083,
+        "iou": 0.018528518393520082,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.029456740442655935,
+        "predicted_defect_pixels": 37275,
+        "recall": 0.047567473898540054,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 18,
+        "image": 6.854697258472442,
+        "method": "normal_quantile",
+        "pixel": 5.5639495849609375,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "bracket_white",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone_name": "resnet18",
+          "coreset_ratio": 0.05,
+          "max_candidates": 8192,
+          "max_memory_bank": 2048,
+          "patch_stride": 4,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "query_chunk_size": 2048,
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 11,
+        "test_anomalous": 30,
+        "test_normal": 30,
+        "train_normal": 99
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.28555555555555556,
+        "average_precision": 0.42342590653704265,
+        "confusion": {
+          "fn": 27,
+          "fp": 10,
+          "tn": 20,
+          "tp": 3
+        },
+        "f1": 0.13953488372093023,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.23076923076923078,
+        "recall": 0.1,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "patchcore",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "0c2d4af36f15779db1e7a1b61e18d753310ceaa65696be1c71529fb17a2237c8",
+        "checkpoint_size_bytes": 45520015,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1003872256,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 15.603773399721831,
+        "median_inference_latency_ms_per_image": 49.81554998084903,
+        "p95_inference_latency_ms_per_image": 65.23965019732714,
+        "throughput_images_per_second": 19.16117669741274
+      },
+      "pixel": {
+        "aupro": 0.5859589731364022,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.8982503218845437,
+        "average_precision": 0.0014340524559258519,
+        "confusion": {
+          "fn": 1145,
+          "fp": 22937,
+          "tn": 3908078,
+          "tp": 0
+        },
+        "dice": 0.0,
+        "false_positive_background_pixels": 22937,
+        "ground_truth_defect_pixels": 1145,
+        "iou": 0.0,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.0,
+        "predicted_defect_pixels": 22937,
+        "recall": 0.0,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 11,
+        "image": 6.558418655395508,
+        "method": "normal_quantile",
+        "pixel": 5.576012134552002,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "connector",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone_name": "resnet18",
+          "coreset_ratio": 0.05,
+          "max_candidates": 8192,
+          "max_memory_bank": 2048,
+          "patch_stride": 4,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "query_chunk_size": 2048,
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 13,
+        "test_anomalous": 14,
+        "test_normal": 30,
+        "train_normal": 115
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.48809523809523814,
+        "average_precision": 0.3371530765419231,
+        "confusion": {
+          "fn": 13,
+          "fp": 4,
+          "tn": 26,
+          "tp": 1
+        },
+        "f1": 0.10526315789473684,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.2,
+        "recall": 0.07142857142857142,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "patchcore",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "d7556a23bed38c94ce226048f7f1b295965ce457bdd2822d1e680ba0573db9c1",
+        "checkpoint_size_bytes": 45520591,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 908939264,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 19.25877929991111,
+        "median_inference_latency_ms_per_image": 44.77949987631291,
+        "p95_inference_latency_ms_per_image": 47.95304988510907,
+        "throughput_images_per_second": 22.480323584617494
+      },
+      "pixel": {
+        "aupro": 0.8295799439105279,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.9502528224176532,
+        "average_precision": 0.09390468374325901,
+        "confusion": {
+          "fn": 13701,
+          "fp": 10120,
+          "tn": 2857746,
+          "tp": 2017
+        },
+        "dice": 0.14482139651768083,
+        "false_positive_background_pixels": 10120,
+        "ground_truth_defect_pixels": 15718,
+        "iou": 0.07806331759424104,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.16618604267941006,
+        "predicted_defect_pixels": 12137,
+        "recall": 0.12832421427662552,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 13,
+        "image": 6.979187164306641,
+        "method": "normal_quantile",
+        "pixel": 6.038490295410156,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "metal_plate",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone_name": "resnet18",
+          "coreset_ratio": 0.05,
+          "max_candidates": 8192,
+          "max_memory_bank": 2048,
+          "patch_stride": 4,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "query_chunk_size": 2048,
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 5,
+        "test_anomalous": 71,
+        "test_normal": 26,
+        "train_normal": 49
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.1646803900325027,
+        "average_precision": 0.5740770110006319,
+        "confusion": {
+          "fn": 62,
+          "fp": 14,
+          "tn": 12,
+          "tp": 9
+        },
+        "f1": 0.19148936170212766,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.391304347826087,
+        "recall": 0.1267605633802817,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "patchcore",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "8bf7f419e010c239b7957c04fe54f368214e9558b1be082094e3531054f911c9",
+        "checkpoint_size_bytes": 45518095,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1341501440,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 6.608149999752641,
+        "median_inference_latency_ms_per_image": 47.597849974408746,
+        "p95_inference_latency_ms_per_image": 53.74905001372099,
+        "throughput_images_per_second": 20.639366294681597
+      },
+      "pixel": {
+        "aupro": 0.7969675725143177,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.9440905476484952,
+        "average_precision": 0.610052631071372,
+        "confusion": {
+          "fn": 657663,
+          "fp": 55544,
+          "tn": 5550782,
+          "tp": 93003
+        },
+        "dice": 0.20685421585319608,
+        "false_positive_background_pixels": 55544,
+        "ground_truth_defect_pixels": 750666,
+        "iou": 0.11535828134108979,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.6260846735376682,
+        "predicted_defect_pixels": 148547,
+        "recall": 0.12389398214385626,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 5,
+        "image": 6.853444080352784,
+        "method": "normal_quantile",
+        "pixel": 5.224829196929932,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    },
+    {
+      "category": "tubes",
+      "configuration": {
+        "batch_size": 2,
+        "image_size": 256,
+        "model_config": {
+          "backbone_name": "resnet18",
+          "coreset_ratio": 0.05,
+          "max_candidates": 8192,
+          "max_memory_bank": 2048,
+          "patch_stride": 4,
+          "pretrained": true,
+          "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+          "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+          "pretrained_weights_source": "local torchvision cache",
+          "query_chunk_size": 2048,
+          "seed": 42,
+          "smoothing_sigma": 2.0
+        },
+        "seed": 42,
+        "threshold_quantile": 0.995
+      },
+      "counts": {
+        "calibration_normal": 12,
+        "test_anomalous": 69,
+        "test_normal": 32,
+        "train_normal": 110
+      },
+      "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "image": {
+        "auroc": 0.697463768115942,
+        "average_precision": 0.8594518175662561,
+        "confusion": {
+          "fn": 45,
+          "fp": 0,
+          "tn": 32,
+          "tp": 24
+        },
+        "f1": 0.5161290322580645,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 1.0,
+        "recall": 0.34782608695652173,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+      },
+      "independent_post_selection_evaluation": false,
+      "legal_clearance_claimed": false,
+      "model": "patchcore",
+      "official_test_used_for_comparison": true,
+      "owner_exploratory_use_accepted": true,
+      "performance": {
+        "checkpoint_sha256": "38e35bded3b4959f2e59eace91e867c9b5e775bf91129b1fa77e5ccbbe283230",
+        "checkpoint_size_bytes": 45520399,
+        "cpu_peak_memory_sampling_interval_ms": 50,
+        "cpu_sampled_peak_process_rss_bytes": 1353330688,
+        "cuda_peak_memory_bytes": null,
+        "fit_seconds": 16.83305390039459,
+        "median_inference_latency_ms_per_image": 46.11254995688796,
+        "p95_inference_latency_ms_per_image": 52.21174983307719,
+        "throughput_images_per_second": 21.692957492287242
+      },
+      "pixel": {
+        "aupro": 0.7303289330877742,
+        "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+        "auroc": 0.9233926788471118,
+        "average_precision": 0.13672364512040386,
+        "confusion": {
+          "fn": 42136,
+          "fp": 49333,
+          "tn": 6515890,
+          "tp": 11777
+        },
+        "dice": 0.2047764360171444,
+        "false_positive_background_pixels": 49333,
+        "ground_truth_defect_pixels": 53913,
+        "iou": 0.11406737307014315,
+        "non_finite_score_count": 0,
+        "positive_class": 1,
+        "precision": 0.19271804941908036,
+        "predicted_defect_pixels": 61110,
+        "recall": 0.21844453100365405,
+        "score_direction": "higher_is_more_anomalous",
+        "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+      },
+      "status": "completed",
+      "thresholds": {
+        "calibration_count": 12,
+        "image": 6.738251783847809,
+        "method": "normal_quantile",
+        "pixel": 6.042076110839844,
+        "quantile": 0.995,
+        "source_role": "CALIBRATION"
+      }
+    }
+  ],
+  "run_configuration_fingerprint_sha256": "e97417390242fb8ef828450bfbaa87b8c3d500f1c28e9ae0d6c2cb29703c6117",
+  "run_id": "phase10-8-20261213T150230Z-707415a8",
+  "schema_version": 1,
+  "selected_model": "padim",
+  "selection_basis": "official TEST model-comparison benchmark",
+  "source_provenance": {
+    "runtime_git_available": true,
+    "source_commit_sha": "90bf34f77346ed0616abd8c9d67edf656f493b87",
+    "source_worktree_dirty": true
+  },
+  "split_fingerprint_sha256": "de7e04ab27c4d66add3b98f6a9c32af957541404deb79f24e7b32f776fa43068",
+  "status": "completed"
+}

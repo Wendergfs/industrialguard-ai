@@ -1,0 +1,163 @@
+name: Pipeline Docker CI
+
+on:
+  pull_request:
+    branches: [master, main, develop]
+  push:
+    branches: [master, main, develop]
+  workflow_dispatch:
+    inputs:
+      run_full_pipeline:
+        description: Run the full synthetic DVC/Prefect pipeline
+        required: true
+        default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      run_full_pipeline:
+        description: Run the full synthetic DVC/Prefect pipeline
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline-image-smoke:
+    name: Build and smoke-test pipeline image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify hosted Docker engine
+        run: |
+          docker version
+          docker info --format 'Server={{.ServerVersion}}'
+          docker compose version
+      - name: Validate pipeline Compose file
+        run: docker compose -f docker-compose.pipeline.yml config --quiet
+      - name: Build pipeline image
+        run: docker build --file Dockerfile.pipeline --tag industrialguard-ai-pipeline:ci .
+      - name: Verify runtime, synthetic-only configuration, and least privilege
+        run: |
+          docker run --rm --interactive --entrypoint python industrialguard-ai-pipeline:ci - <<'PY'
+          import importlib.metadata
+          import os
+          from pathlib import Path
+
+          import yaml
+
+          import dvc
+          import prefect
+          import industrialguard.orchestration.cli
+
+          assert os.geteuid() != 0, "Pipeline container must run as non-root"
+          assert Path("/app/.dvc/config").is_file()
+          assert not Path("/app/.dvc/config.local").exists()
+          assert not Path("/app/.env").exists()
+          assert not os.environ.get("MLFLOW_TRACKING_USERNAME")
+          assert not os.environ.get("MLFLOW_TRACKING_PASSWORD")
+          params = yaml.safe_load(Path("/app/params.yaml").read_text(encoding="utf-8"))
+          assert params["evaluation"]["designation"] == "SYNTHETIC"
+          tracking = params["phase3"]["tracking"]
+          assert tracking["enabled"] is False
+          assert tracking["initialize_remote_experiment"] is False
+          versions = {
+              name: importlib.metadata.version(name)
+              for name in ("industrialguard-ai", "prefect", "dvc")
+          }
+          print({"runtime_versions": versions, "non_root": True, "scope": "SYNTHETIC", "mlflow_tracking": "disabled"})
+          PY
+      - name: Verify CLI help without running the pipeline
+        run: docker run --rm --entrypoint python industrialguard-ai-pipeline:ci -m industrialguard.orchestration.cli --help
+
+  full-synthetic-pipeline:
+    name: Full synthetic pipeline and persisted artifacts
+    needs: pipeline-image-smoke
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.run_full_pipeline == true) ||
+      (github.event_name == 'workflow_call' && inputs.run_full_pipeline == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Compose configuration and build image
+        run: |
+          docker compose -p "igci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f docker-compose.pipeline.yml config --quiet
+          docker compose -p "igci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f docker-compose.pipeline.yml build
+      - name: Run exactly one full synthetic pipeline
+        id: pipeline
+        shell: bash
+        run: |
+          set +e
+          docker compose -p "igci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f docker-compose.pipeline.yml run --no-deps --name phase6-pipeline pipeline --mode full
+          result=$?
+          set -e
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          if [ "$result" -ne 0 ]; then
+            exit "$result"
+          fi
+      - name: Verify report, checksums, disabled MLflow, and volume persistence
+        if: always() && steps.pipeline.outcome == 'success'
+        run: |
+          docker compose -p "igci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f docker-compose.pipeline.yml run --no-deps --rm --entrypoint python pipeline - <<'PY'
+          import json
+          from pathlib import Path
+
+          from industrialguard.orchestration.tasks import verify_workflow_artifacts
+
+          root = Path("/app")
+          reports = sorted((root / "reports/experiments/phase4").glob("workflow-*.json"))
+          assert len(reports) == 1, f"Expected one isolated flow report, got {len(reports)}"
+          report = json.loads(reports[0].read_text(encoding="utf-8"))
+          assert report["state"] == "completed"
+          assert report["mode"] == "full"
+          assert report["data_designation"] == "SYNTHETIC"
+          assert report["dvc"]["exit_code"] == 0
+          assert report["dvc_post_run_status"]["exit_code"] == 0
+          assert report["mlflow"] == {"status": "disabled", "runs": 0, "registry_versions": 0}
+          artifacts = verify_workflow_artifacts.fn(root, "full", tracking_enabled=False)
+          assert set(artifacts["artifacts"]) == {"phase2", "padim", "patchcore"}
+          assert artifacts["artifacts"]["phase2"]["verified_file_count"] > 0
+          assert artifacts["artifacts"]["padim"]["verified_file_count"] > 0
+          assert artifacts["artifacts"]["patchcore"]["verified_file_count"] > 0
+          print(json.dumps({"flow_state": report["state"], "designation": report["data_designation"], "mlflow": report["mlflow"], "verified_artifacts": artifacts["artifacts"]}, sort_keys=True))
+          PY
+      - name: Collect reports, checksum manifests, metadata, and logs
+        if: always() && steps.pipeline.outcome == 'success'
+        shell: bash
+        run: |
+          mkdir -p ci-artifacts/reports ci-artifacts/manifests ci-artifacts/logs
+          docker cp phase6-pipeline:/app/reports/experiments/phase4/. ci-artifacts/reports/
+          docker cp phase6-pipeline:/app/.cache/phase2_synthetic/export/checksums.json ci-artifacts/manifests/phase2-checksums.json
+          docker cp phase6-pipeline:/app/.cache/phase3_synthetic/phase3_status.json ci-artifacts/manifests/phase3-status.json
+          docker cp phase6-pipeline:/app/.cache/phase3_synthetic/padim/checksums.json ci-artifacts/manifests/padim-checksums.json
+          docker cp phase6-pipeline:/app/.cache/phase3_synthetic/padim/reproducibility.json ci-artifacts/manifests/padim-reproducibility.json
+          docker cp phase6-pipeline:/app/.cache/phase3_synthetic/patchcore/checksums.json ci-artifacts/manifests/patchcore-checksums.json
+          docker cp phase6-pipeline:/app/.cache/phase3_synthetic/patchcore/reproducibility.json ci-artifacts/manifests/patchcore-reproducibility.json
+          docker cp phase6-pipeline:/var/lib/industrialguard/logs/pipeline.log ci-artifacts/logs/pipeline.log
+      - name: Upload synthetic CI evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase6-synthetic-pipeline-${{ github.run_id }}
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show pipeline service logs on failure
+        if: failure()
+        run: docker compose -p "igci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f docker-compose.pipeline.yml logs --no-color
+      - name: Remove CI containers and networks, preserve volumes
+        if: always()
+        run: |
+          docker compose -p "igci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f docker-compose.pipeline.yml down
+          docker rm -f phase6-pipeline 2>/dev/null || true

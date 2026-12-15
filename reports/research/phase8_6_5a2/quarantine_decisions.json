@@ -1,0 +1,24 @@
+{
+  "schema": "industrialguard.mvtec-quarantine-decision/v1",
+  "input_split_fingerprint": "9783e4f5e1bf8a2431ee4e65558e71ba8b6c842dafdfdd1d1275f0e7981f2636",
+  "split_manifest_modified": false,
+  "categories": {
+    "screw": {
+      "official_test_role": "quarantined_prior_evaluation",
+      "reason": "Local PaDiM and PatchCore smoke evaluations each scored four test records; prior result files do not preserve sample IDs, so prior exposure cannot be localized.",
+      "release_condition": "Do not release on ordering/count inference. Requires reliable historical sample-level evidence or a separately reviewed policy that excludes all previously exposed records."
+    },
+    "metal_nut": {
+      "official_test_role": "quarantined_remote_history_unverified",
+      "reason": "No local test use found, but DagsHub history was not queryable because remote tracking credentials were absent.",
+      "release_condition": "Read-only remote history review and owner sign-off confirming role assignment before any access."
+    }
+  },
+  "normal_fit_and_calibration_roles": {
+    "remain_disjoint": true,
+    "historical_smoke_use_known": true,
+    "historical_sample_membership_known": false,
+    "note": "Each local screw smoke run used four fit and four normal validation samples; exact historical sample IDs were not recorded."
+  },
+  "phase_8_6_5b": "NO-GO"
+}

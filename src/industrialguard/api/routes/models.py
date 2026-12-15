@@ -12,17 +12,18 @@ from industrialguard.api.schemas.model import (
     ModelListResponse,
     ModelResponse,
 )
-from industrialguard.mlops.model_lifecycle import FilesystemModelRegistry, RegistryError
+from industrialguard.mlops.dagshub_registry import DagsHubModelRegistry
+from industrialguard.mlops.model_lifecycle import RegistryError
 
 router = APIRouter(tags=["models"])
 
 
 def _registry(request: Request):
-    settings = request.app.state.settings
-    root = request.app.state.project_root
-    return FilesystemModelRegistry(
-        root, (root / settings.phase12_registry_dir).resolve()
-    )
+    registry = request.app.state.model_registry
+    if registry is None:
+        registry = DagsHubModelRegistry(request.app.state.project_root)
+        request.app.state.model_registry = registry
+    return registry
 
 
 def _public_version(entry):
@@ -72,7 +73,7 @@ def list_model_versions(model_name: str, request: Request):
     try:
         items = [
             _public_version(item)
-            for item in _registry(request).list_versions(model_name)
+            for item in _registry(request).list_versions(model_name, verify=False)
         ]
     except RegistryError as exc:
         del exc

@@ -1,0 +1,31 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "connector",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "image_center": 68.78413391113281,
+  "image_scale": 89.19706869907378,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 113.03012365764819,
+  "image_threshold_raw": 10150.739838867183,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "model_name": "ensemble",
+  "pixel_center": 0.10377203673124313,
+  "pixel_count": 851968,
+  "pixel_scale": 0.9738860443845391,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 49.63853373613178,
+  "pixel_threshold_raw": 48.44604730606112,
+  "quantile": 0.995,
+  "sample_count": 13,
+  "sample_ids_sha256": "14791e359657c88468659d8dd4154bcdf4c091f591b4cb60af181c5db8a5cdab",
+  "schema_version": 1,
+  "source_calibration_sha256": [
+    "e6c2010b0f23b4968668567f49e9291845b7e275a800d80c52a2c31937689359",
+    "9e97d8b34f628dc410a8b61c7f72f0a22801c2bd29b4a401fceb88b4851e2f6b"
+  ]
+}

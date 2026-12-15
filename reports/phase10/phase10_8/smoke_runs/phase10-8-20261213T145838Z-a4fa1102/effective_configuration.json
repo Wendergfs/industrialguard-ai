@@ -1,0 +1,65 @@
+{
+  "archive_filename": "MPDD (1).zip",
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "batch_size": 2,
+  "calibration_fraction": 0.1,
+  "categories": [
+    "bracket_black"
+  ],
+  "content_inventory_fingerprint_sha256": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "environment": {
+    "available_ram_bytes": 3920625664,
+    "cpu_count": 12,
+    "cuda_available": false,
+    "numpy": "2.4.6",
+    "peak_memory_note": "GPU peak allocation is recorded per result when CUDA is available; CPU peak memory is not measured by this runner.",
+    "pillow": "12.3.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "torch": "2.14.0+cpu",
+    "torchvision": "0.29.2+cpu"
+  },
+  "image_size": 256,
+  "inventory_fingerprint": "4ecc765d32cacbe034db01f56a80b86642bbecd3fdff5e31d26a0c77de81cdeb",
+  "models": {
+    "padim": {
+      "effective_config": {
+        "architecture": "PaDiM",
+        "backbone": "resnet18",
+        "batch_size": 2,
+        "cache_dir": ".cache/datasets",
+        "categories": [
+          "bracket_black"
+        ],
+        "checkpoint_dir": "checkpoints",
+        "dataset": "mpdd",
+        "device": "auto",
+        "hyperparameters": {
+          "covariance_epsilon": 0.0001,
+          "feature_dim": 50,
+          "patch_batch_size": 256,
+          "smoothing_sigma": 2.0
+        },
+        "image_size": 256,
+        "model": "padim",
+        "num_workers": 0,
+        "pretrained": true,
+        "seed": 42,
+        "threshold_quantile": 0.995,
+        "validation_fraction": 0.1
+      },
+      "source_sha256": "fe3b2e54ecb51315df380895f691f58c570fdd5d827180d894034896ad28d0fe"
+    }
+  },
+  "pretrained_weights": {
+    "filename": "resnet18-f37072fd.pth",
+    "identity": "ResNet18_Weights.IMAGENET1K_V1",
+    "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+  },
+  "resolved_device": "cpu",
+  "run_id": "phase10-8-20261213T145838Z-a4fa1102",
+  "schema_version": 1,
+  "seed": 42,
+  "split_fingerprint_sha256": "d0bd756c3f966d44f7237866bdb791bbe84acf37b61ba6dc36a1cb1104955edd",
+  "threshold_quantile": 0.995
+}

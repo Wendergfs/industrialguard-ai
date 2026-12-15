@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "bracket_black",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "fusion_config_sha256": null,
+  "image_center": 1133.034423828125,
+  "image_scale": 850.3031337158203,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 165.73633721476526,
+  "image_threshold_raw": 142059.16132812496,
+  "inference_scales": [
+    1.0
+  ],
+  "model_name": "padim",
+  "pixel_center": 44.98464775085449,
+  "pixel_count": 1900544,
+  "pixel_scale": 27.469209652519226,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 62.76008978675025,
+  "pixel_threshold_raw": 1768.9547119140277,
+  "quantile": 0.995,
+  "sample_count": 29,
+  "sample_ids_sha256": "b1cf9d5618579bec19e0fa02a8acfbfcf1a4287193bc284928b2b8d3dcf0b76d",
+  "schema_version": 1,
+  "source_calibration_sha256": []
+}

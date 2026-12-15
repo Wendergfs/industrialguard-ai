@@ -13,6 +13,8 @@ notepad .env
 
 Replace `POSTGRES_PASSWORD` with a locally managed URL-safe password (letters, digits, `_`, `-`). Do not use a production secret in this development file. `.env` is Git-ignored. `APP_ENV=development` and `INFERENCE_PROVIDER=mock` are explicit local settings; mock results are synthetic and visibly tagged in the UI. This is not production inference.
 
+Compose also requires `MLFLOW_TRACKING_USERNAME` and `MLFLOW_TRACKING_PASSWORD` for the backend's DagsHub connection. Configure them from your own DagsHub account using a local secret manager or ignored `.env`; Compose forwards them only to `backend`. See [Phase 15.2](PHASE15_2_DAGSHUB_MLFLOW.md). There is no local MLflow server or SQLite tracking fallback.
+
 Validate and build:
 
 ```powershell

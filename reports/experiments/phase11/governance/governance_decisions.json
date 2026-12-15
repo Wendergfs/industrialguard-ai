@@ -1,0 +1,458 @@
+{
+  "authorization_state": "BLOCKED_PENDING_TRUST_APPROVAL",
+  "manifest_fingerprint": "198cfaae1e3cce7990e7aaeb1c7773427cee57b558a34e26b05a4a31aaa80852",
+  "note": "Readiness decisions use the current local registry; no ExecutionAuthorization capability was issued.",
+  "readiness_by_usage": {
+    "benchmark": {
+      "categories": {
+        "bracket_black": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 289,
+          "warnings": 0
+        },
+        "bracket_brown": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 185,
+          "warnings": 0
+        },
+        "bracket_white": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 110,
+          "warnings": 0
+        },
+        "connector": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 128,
+          "warnings": 0
+        },
+        "metal_plate": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 54,
+          "warnings": 0
+        },
+        "tubes": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 122,
+          "warnings": 0
+        }
+      },
+      "overall": "NO_GO"
+    },
+    "calibration": {
+      "categories": {
+        "bracket_black": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "no_selected_records",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid"
+          ],
+          "selected_sample_count": 0,
+          "warnings": 0
+        },
+        "bracket_brown": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "no_selected_records",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid"
+          ],
+          "selected_sample_count": 0,
+          "warnings": 0
+        },
+        "bracket_white": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "no_selected_records",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid"
+          ],
+          "selected_sample_count": 0,
+          "warnings": 0
+        },
+        "connector": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "no_selected_records",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid"
+          ],
+          "selected_sample_count": 0,
+          "warnings": 0
+        },
+        "metal_plate": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "no_selected_records",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid"
+          ],
+          "selected_sample_count": 0,
+          "warnings": 0
+        },
+        "tubes": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "no_selected_records",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid"
+          ],
+          "selected_sample_count": 0,
+          "warnings": 0
+        }
+      },
+      "overall": "NO_GO"
+    },
+    "final_evaluation": {
+      "categories": {
+        "bracket_black": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 289,
+          "warnings": 0
+        },
+        "bracket_brown": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 185,
+          "warnings": 0
+        },
+        "bracket_white": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 110,
+          "warnings": 0
+        },
+        "connector": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 128,
+          "warnings": 0
+        },
+        "metal_plate": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 54,
+          "warnings": 0
+        },
+        "tubes": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 122,
+          "warnings": 0
+        }
+      },
+      "overall": "NO_GO"
+    },
+    "training": {
+      "categories": {
+        "bracket_black": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved",
+            "role_not_authorized"
+          ],
+          "selected_sample_count": 289,
+          "warnings": 0
+        },
+        "bracket_brown": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved",
+            "role_not_authorized"
+          ],
+          "selected_sample_count": 185,
+          "warnings": 0
+        },
+        "bracket_white": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved",
+            "role_not_authorized"
+          ],
+          "selected_sample_count": 110,
+          "warnings": 0
+        },
+        "connector": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved",
+            "role_not_authorized"
+          ],
+          "selected_sample_count": 128,
+          "warnings": 0
+        },
+        "metal_plate": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved",
+            "role_not_authorized"
+          ],
+          "selected_sample_count": 54,
+          "warnings": 0
+        },
+        "tubes": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved",
+            "role_not_authorized"
+          ],
+          "selected_sample_count": 122,
+          "warnings": 0
+        }
+      },
+      "overall": "NO_GO"
+    },
+    "validation": {
+      "categories": {
+        "bracket_black": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 29,
+          "warnings": 0
+        },
+        "bracket_brown": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 18,
+          "warnings": 0
+        },
+        "bracket_white": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 11,
+          "warnings": 0
+        },
+        "connector": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 13,
+          "warnings": 0
+        },
+        "metal_plate": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 5,
+          "warnings": 0
+        },
+        "tubes": {
+          "decision": "NO_GO",
+          "failed_check_codes": [
+            "governance_not_approved",
+            "license_usage_not_authorized",
+            "protocol_blocked",
+            "protocol_not_locked",
+            "protocol_registry_blocked",
+            "protocol_registry_invalid",
+            "record_not_approved"
+          ],
+          "selected_sample_count": 12,
+          "warnings": 0
+        }
+      },
+      "overall": "NO_GO"
+    }
+  }
+}

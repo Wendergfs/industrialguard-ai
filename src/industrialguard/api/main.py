@@ -39,6 +39,8 @@ from industrialguard.api.services.image_service import ImageService
 from industrialguard.api.services.inspection_service import InspectionError
 from industrialguard.api.services.prediction_service import PredictionServiceError
 from industrialguard.api.services.request_size_limit import RequestBodyLimitMiddleware
+from industrialguard.mlops.dagshub_registry import DagsHubModelRegistry
+from industrialguard.mlops.model_lifecycle import FilesystemModelRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -52,16 +54,27 @@ def create_app(
     resolved_settings = settings or APISettings.from_env()
     resolved_settings.validate()
     logger.setLevel(getattr(logging, resolved_settings.log_level))
+    project_root = Path.cwd().resolve()
+    model_registry: DagsHubModelRegistry | FilesystemModelRegistry | None = (
+        FilesystemModelRegistry(
+            project_root,
+            (project_root / resolved_settings.phase12_registry_dir).resolve(),
+        )
+        if resolved_settings.app_env == "test"
+        else None
+    )
     provider = inference_provider or create_provider(resolved_settings)
     if (
         inference_provider is None
         and resolved_settings.require_registered_model_for_real_inference
         and resolved_settings.inference_provider in {"padim", "patchcore", "ensemble"}
     ):
+        if model_registry is None:
+            model_registry = DagsHubModelRegistry(project_root)
         provider = RegisteredInferenceProvider(
             provider,
-            Path.cwd(),
-            (Path.cwd() / resolved_settings.phase12_registry_dir).resolve(),
+            project_root,
+            registry=model_registry,
         )
     if resolved_settings.app_env == "production" and provider.provider_name == "mock":
         raise ValueError("Synthetic mock inference is not permitted in production")
@@ -89,10 +102,13 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.settings = resolved_settings
-    app.state.project_root = Path.cwd().resolve()
+    app.state.project_root = project_root
     app.state.engine = resolved_engine
     app.state.session_factory = create_session_factory(resolved_engine)
     app.state.inference_provider = provider
+    # Filesystem registry is retained only for isolated API test fixtures. Runtime
+    # development/production routes resolve the authoritative DagsHub registry.
+    app.state.model_registry = model_registry
     app.state.image_service = ImageService(resolved_settings)
     app.state.artifact_store = LocalArtifactStore(
         (Path.cwd() / resolved_settings.storage_path).resolve()

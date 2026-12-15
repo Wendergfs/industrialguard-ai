@@ -1,0 +1,8 @@
+{
+  "artifact_pairs_verified": 36,
+  "expected_versions": 36,
+  "registered_versions": 36,
+  "remote_services_contacted": false,
+  "status": "passed",
+  "tracking_backend": "local_mlflow"
+}

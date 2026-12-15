@@ -1,0 +1,41 @@
+{
+  "artifacts": null,
+  "data_designation": "SYNTHETIC",
+  "duration_seconds": 109.530787,
+  "dvc": {
+    "command": [
+      "python",
+      "-m",
+      "dvc",
+      "repro",
+      "phase3_synthetic_baselines"
+    ],
+    "duration_seconds": 109.20146730029956,
+    "exit_code": 255,
+    "stderr": "Phase 3 remote tracking failed: UnicodeEncodeError: 'charmap' codec can't encode character '\\U0001f3c3' in position 0: character maps to <undefined>\nERROR: failed to reproduce 'phase3_synthetic_baselines': failed to run: python -m industrialguard.experiments.phase3_synthetic_baselines --params params.yaml, exited with 1\n",
+    "stdout": "Stage 'generate_data' didn't change, skipping\nStage 'validate_data' didn't change, skipping\nStage 'preprocess' didn't change, skipping\nRunning stage 'phase3_synthetic_baselines':\n> python -m industrialguard.experiments.phase3_synthetic_baselines --params params.yaml\nAccessing as Wendergfs\nInitialized MLflow to track repo \"Wendergfs/industrialguard-ai\"\nRepository Wendergfs/industrialguard-ai initialized!\n"
+  },
+  "dvc_post_run_status": null,
+  "error": "DvcExecutionError: DVC repro failed with exit code 255: Phase 3 remote tracking failed: UnicodeEncodeError: 'charmap' codec can't encode character '\\U0001f3c3' in position 0: character maps to <undefined>\nERROR: failed to reproduce 'phase3_synthetic_baselines': failed to run: python -m industrialguard.experiments.phase3_synthetic_baselines --params params.yaml, exited with 1\n",
+  "finished_at": "2026-12-14T09:34:58.974722+00:00",
+  "flow_name": "industrialguard_training_flow",
+  "flow_run_id": "911be024-db47-4b40-9f34-a131675d28e0",
+  "mlflow": null,
+  "mode": "phase3",
+  "project_root": "industrialguard-ai",
+  "schema_version": 1,
+  "scope_after_dvc": null,
+  "scope_before_dvc": {
+    "data_designation": "SYNTHETIC",
+    "dataset_fingerprint": "489da5269ca080a5acb9972e1b8ec2a5a57351ab49dde6f0606a348586d121be",
+    "dataset_id": "synthetic-phase2-industrial-v1",
+    "split_counts": {
+      "calibration": 6,
+      "test": 10,
+      "train": 12
+    },
+    "status": "validated"
+  },
+  "started_at": "2026-12-14T09:33:09.443935+00:00",
+  "state": "failed"
+}

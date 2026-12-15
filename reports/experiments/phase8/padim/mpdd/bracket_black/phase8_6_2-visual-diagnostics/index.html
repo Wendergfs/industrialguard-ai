@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IndustrialGuard Phase 8.6.2 ? PaDiM Visual Diagnostics</title>
+<style>
+:root{font-family:system-ui,Segoe UI,Arial,sans-serif;color:#17212b;background:#f4f6f8}body{margin:0}header{background:#152b3c;color:white;padding:24px 4vw}main{max-width:1500px;margin:auto;padding:22px}h1{margin:0 0 8px}.notice{background:#fff4d6;border-left:5px solid #da9d18;padding:12px 16px;margin:18px 0}.summary{display:flex;gap:20px;flex-wrap:wrap}.summary table{border-collapse:collapse;background:white}.summary th,.summary td{border:1px solid #cbd3da;padding:7px 12px;text-align:right}.summary th:first-child{text-align:left}section{margin-top:36px}section>h2{border-bottom:2px solid #b9c4cd;padding-bottom:8px;text-transform:uppercase}.contact{display:block;max-width:100%;height:auto;border:1px solid #cbd3da;background:white;margin:12px 0 24px}article{background:white;border:1px solid #d4dbe1;border-radius:8px;margin:20px 0;padding:14px;box-shadow:0 1px 3px #0001}.sample{overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}figure{margin:0;background:#f6f7f8;padding:8px;border-radius:5px}figure img{display:block;width:100%;height:auto;object-fit:contain}figcaption{text-align:center;padding:6px;font-weight:600}.muted{color:#52616d}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style></head><body><header><h1>PaDiM visual diagnostics</h1><div>MPDD ? bracket_black ? existing exported benchmark cases</div></header><main>
+<div class="notice"><strong>Representative, not exhaustive.</strong> This viewer contains 18 previously exported cases from a 79-image test set. It does not rerun inference, change predictions, recalibrate thresholds, or modify historical metrics.</div>
+<div class="summary"><table><caption>Historical image-level confusion matrix</caption><tr><th>Actual / Predicted</th><th>Normal</th><th>Anomalous</th></tr><tr><th>Normal</th><td>TN 29</td><td>FP 3</td></tr><tr><th>Anomalous</th><td>FN 41</td><td>TP 6</td></tr></table><table><caption>Frozen threshold metadata</caption><tr><th>Selection</th><td>normal_quantile</td></tr><tr><th>Source</th><td>normal validation only</td></tr><tr><th>Quantile</th><td>0.995</td></tr><tr><th>Image threshold</th><td>33423.90915039061</td></tr><tr><th>Pixel threshold</th><td>907.9015954589754</td></tr></table></div>
+<p class="muted">Each case shows the exported 256?256 input view, ground-truth mask, predicted binary mask, heatmap, normalized anomaly map, overlay, score and image classification. The contact sheets use the same existing images.</p>
+<section id="fn"><h2>False Negatives (FN) ? 5 representative cases</h2>
+<p><a href="contact_sheets/FN_contact_sheet.png">Open contact sheet</a></p>
+<img class="contact" src="contact_sheets/FN_contact_sheet.png" alt="False Negatives (FN) contact sheet">
+<article><h3>bracket_black_fn_0032 ? score 9558.068359</h3>
+<p>Image label: 1 ? prediction: 0 ? outcome: FN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/000.png</code></p><div class="grid">
+<figure><a href="assets/fn/bracket_black_fn_0032_image.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0032_image.png" alt="Input image for bracket_black_fn_0032"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0032_ground_truth.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0032_ground_truth.png" alt="Ground-truth mask for bracket_black_fn_0032"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0032_predicted_mask.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0032_predicted_mask.png" alt="Predicted binary mask for bracket_black_fn_0032"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0032_heatmap.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0032_heatmap.png" alt="Anomaly heatmap for bracket_black_fn_0032"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0032_normalized_map.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0032_normalized_map.png" alt="Normalized anomaly map for bracket_black_fn_0032"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0032_overlay.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0032_overlay.png" alt="Overlay for bracket_black_fn_0032"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_fn_0033 ? score 7802.341797</h3>
+<p>Image label: 1 ? prediction: 0 ? outcome: FN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/001.png</code></p><div class="grid">
+<figure><a href="assets/fn/bracket_black_fn_0033_image.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0033_image.png" alt="Input image for bracket_black_fn_0033"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0033_ground_truth.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0033_ground_truth.png" alt="Ground-truth mask for bracket_black_fn_0033"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0033_predicted_mask.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0033_predicted_mask.png" alt="Predicted binary mask for bracket_black_fn_0033"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0033_heatmap.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0033_heatmap.png" alt="Anomaly heatmap for bracket_black_fn_0033"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0033_normalized_map.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0033_normalized_map.png" alt="Normalized anomaly map for bracket_black_fn_0033"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0033_overlay.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0033_overlay.png" alt="Overlay for bracket_black_fn_0033"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_fn_0034 ? score 10816.850586</h3>
+<p>Image label: 1 ? prediction: 0 ? outcome: FN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/002.png</code></p><div class="grid">
+<figure><a href="assets/fn/bracket_black_fn_0034_image.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0034_image.png" alt="Input image for bracket_black_fn_0034"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0034_ground_truth.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0034_ground_truth.png" alt="Ground-truth mask for bracket_black_fn_0034"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0034_predicted_mask.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0034_predicted_mask.png" alt="Predicted binary mask for bracket_black_fn_0034"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0034_heatmap.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0034_heatmap.png" alt="Anomaly heatmap for bracket_black_fn_0034"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0034_normalized_map.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0034_normalized_map.png" alt="Normalized anomaly map for bracket_black_fn_0034"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0034_overlay.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0034_overlay.png" alt="Overlay for bracket_black_fn_0034"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_fn_0036 ? score 10485.640625</h3>
+<p>Image label: 1 ? prediction: 0 ? outcome: FN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/004.png</code></p><div class="grid">
+<figure><a href="assets/fn/bracket_black_fn_0036_image.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0036_image.png" alt="Input image for bracket_black_fn_0036"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0036_ground_truth.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0036_ground_truth.png" alt="Ground-truth mask for bracket_black_fn_0036"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0036_predicted_mask.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0036_predicted_mask.png" alt="Predicted binary mask for bracket_black_fn_0036"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0036_heatmap.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0036_heatmap.png" alt="Anomaly heatmap for bracket_black_fn_0036"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0036_normalized_map.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0036_normalized_map.png" alt="Normalized anomaly map for bracket_black_fn_0036"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0036_overlay.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0036_overlay.png" alt="Overlay for bracket_black_fn_0036"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_fn_0037 ? score 22298.382812</h3>
+<p>Image label: 1 ? prediction: 0 ? outcome: FN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/005.png</code></p><div class="grid">
+<figure><a href="assets/fn/bracket_black_fn_0037_image.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0037_image.png" alt="Input image for bracket_black_fn_0037"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0037_ground_truth.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0037_ground_truth.png" alt="Ground-truth mask for bracket_black_fn_0037"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0037_predicted_mask.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0037_predicted_mask.png" alt="Predicted binary mask for bracket_black_fn_0037"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0037_heatmap.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0037_heatmap.png" alt="Anomaly heatmap for bracket_black_fn_0037"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0037_normalized_map.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0037_normalized_map.png" alt="Normalized anomaly map for bracket_black_fn_0037"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fn/bracket_black_fn_0037_overlay.png"><img loading="lazy" src="assets/fn/bracket_black_fn_0037_overlay.png" alt="Overlay for bracket_black_fn_0037"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+</section>
+<section id="fp"><h2>False Positives (FP) ? 3 representative cases</h2>
+<p><a href="contact_sheets/FP_contact_sheet.png">Open contact sheet</a></p>
+<img class="contact" src="contact_sheets/FP_contact_sheet.png" alt="False Positives (FP) contact sheet">
+<article><h3>bracket_black_fp_0017 ? score 49408.582031</h3>
+<p>Image label: 0 ? prediction: 1 ? outcome: FP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/017.png</code></p><div class="grid">
+<figure><a href="assets/fp/bracket_black_fp_0017_image.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0017_image.png" alt="Input image for bracket_black_fp_0017"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0017_ground_truth.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0017_ground_truth.png" alt="Ground-truth mask for bracket_black_fp_0017"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0017_predicted_mask.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0017_predicted_mask.png" alt="Predicted binary mask for bracket_black_fp_0017"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0017_heatmap.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0017_heatmap.png" alt="Anomaly heatmap for bracket_black_fp_0017"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0017_normalized_map.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0017_normalized_map.png" alt="Normalized anomaly map for bracket_black_fp_0017"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0017_overlay.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0017_overlay.png" alt="Overlay for bracket_black_fp_0017"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_fp_0020 ? score 92419.132812</h3>
+<p>Image label: 0 ? prediction: 1 ? outcome: FP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/020.png</code></p><div class="grid">
+<figure><a href="assets/fp/bracket_black_fp_0020_image.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0020_image.png" alt="Input image for bracket_black_fp_0020"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0020_ground_truth.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0020_ground_truth.png" alt="Ground-truth mask for bracket_black_fp_0020"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0020_predicted_mask.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0020_predicted_mask.png" alt="Predicted binary mask for bracket_black_fp_0020"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0020_heatmap.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0020_heatmap.png" alt="Anomaly heatmap for bracket_black_fp_0020"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0020_normalized_map.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0020_normalized_map.png" alt="Normalized anomaly map for bracket_black_fp_0020"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0020_overlay.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0020_overlay.png" alt="Overlay for bracket_black_fp_0020"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_fp_0024 ? score 446838.250000</h3>
+<p>Image label: 0 ? prediction: 1 ? outcome: FP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/024.png</code></p><div class="grid">
+<figure><a href="assets/fp/bracket_black_fp_0024_image.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0024_image.png" alt="Input image for bracket_black_fp_0024"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0024_ground_truth.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0024_ground_truth.png" alt="Ground-truth mask for bracket_black_fp_0024"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0024_predicted_mask.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0024_predicted_mask.png" alt="Predicted binary mask for bracket_black_fp_0024"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0024_heatmap.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0024_heatmap.png" alt="Anomaly heatmap for bracket_black_fp_0024"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0024_normalized_map.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0024_normalized_map.png" alt="Normalized anomaly map for bracket_black_fp_0024"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/fp/bracket_black_fp_0024_overlay.png"><img loading="lazy" src="assets/fp/bracket_black_fp_0024_overlay.png" alt="Overlay for bracket_black_fp_0024"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+</section>
+<section id="tn"><h2>True Negatives (TN) ? 5 representative cases</h2>
+<p><a href="contact_sheets/TN_contact_sheet.png">Open contact sheet</a></p>
+<img class="contact" src="contact_sheets/TN_contact_sheet.png" alt="True Negatives (TN) contact sheet">
+<article><h3>bracket_black_tn_0000 ? score 798.859741</h3>
+<p>Image label: 0 ? prediction: 0 ? outcome: TN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/000.png</code></p><div class="grid">
+<figure><a href="assets/tn/bracket_black_tn_0000_image.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0000_image.png" alt="Input image for bracket_black_tn_0000"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0000_ground_truth.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0000_ground_truth.png" alt="Ground-truth mask for bracket_black_tn_0000"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0000_predicted_mask.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0000_predicted_mask.png" alt="Predicted binary mask for bracket_black_tn_0000"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0000_heatmap.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0000_heatmap.png" alt="Anomaly heatmap for bracket_black_tn_0000"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0000_normalized_map.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0000_normalized_map.png" alt="Normalized anomaly map for bracket_black_tn_0000"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0000_overlay.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0000_overlay.png" alt="Overlay for bracket_black_tn_0000"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tn_0001 ? score 1572.237305</h3>
+<p>Image label: 0 ? prediction: 0 ? outcome: TN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/001.png</code></p><div class="grid">
+<figure><a href="assets/tn/bracket_black_tn_0001_image.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0001_image.png" alt="Input image for bracket_black_tn_0001"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0001_ground_truth.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0001_ground_truth.png" alt="Ground-truth mask for bracket_black_tn_0001"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0001_predicted_mask.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0001_predicted_mask.png" alt="Predicted binary mask for bracket_black_tn_0001"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0001_heatmap.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0001_heatmap.png" alt="Anomaly heatmap for bracket_black_tn_0001"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0001_normalized_map.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0001_normalized_map.png" alt="Normalized anomaly map for bracket_black_tn_0001"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0001_overlay.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0001_overlay.png" alt="Overlay for bracket_black_tn_0001"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tn_0002 ? score 1055.520020</h3>
+<p>Image label: 0 ? prediction: 0 ? outcome: TN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/002.png</code></p><div class="grid">
+<figure><a href="assets/tn/bracket_black_tn_0002_image.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0002_image.png" alt="Input image for bracket_black_tn_0002"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0002_ground_truth.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0002_ground_truth.png" alt="Ground-truth mask for bracket_black_tn_0002"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0002_predicted_mask.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0002_predicted_mask.png" alt="Predicted binary mask for bracket_black_tn_0002"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0002_heatmap.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0002_heatmap.png" alt="Anomaly heatmap for bracket_black_tn_0002"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0002_normalized_map.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0002_normalized_map.png" alt="Normalized anomaly map for bracket_black_tn_0002"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0002_overlay.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0002_overlay.png" alt="Overlay for bracket_black_tn_0002"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tn_0003 ? score 268.721466</h3>
+<p>Image label: 0 ? prediction: 0 ? outcome: TN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/003.png</code></p><div class="grid">
+<figure><a href="assets/tn/bracket_black_tn_0003_image.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0003_image.png" alt="Input image for bracket_black_tn_0003"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0003_ground_truth.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0003_ground_truth.png" alt="Ground-truth mask for bracket_black_tn_0003"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0003_predicted_mask.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0003_predicted_mask.png" alt="Predicted binary mask for bracket_black_tn_0003"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0003_heatmap.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0003_heatmap.png" alt="Anomaly heatmap for bracket_black_tn_0003"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0003_normalized_map.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0003_normalized_map.png" alt="Normalized anomaly map for bracket_black_tn_0003"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0003_overlay.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0003_overlay.png" alt="Overlay for bracket_black_tn_0003"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tn_0004 ? score 373.799408</h3>
+<p>Image label: 0 ? prediction: 0 ? outcome: TN ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/good/004.png</code></p><div class="grid">
+<figure><a href="assets/tn/bracket_black_tn_0004_image.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0004_image.png" alt="Input image for bracket_black_tn_0004"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0004_ground_truth.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0004_ground_truth.png" alt="Ground-truth mask for bracket_black_tn_0004"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0004_predicted_mask.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0004_predicted_mask.png" alt="Predicted binary mask for bracket_black_tn_0004"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0004_heatmap.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0004_heatmap.png" alt="Anomaly heatmap for bracket_black_tn_0004"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0004_normalized_map.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0004_normalized_map.png" alt="Normalized anomaly map for bracket_black_tn_0004"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tn/bracket_black_tn_0004_overlay.png"><img loading="lazy" src="assets/tn/bracket_black_tn_0004_overlay.png" alt="Overlay for bracket_black_tn_0004"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+</section>
+<section id="tp"><h2>True Positives (TP) ? 5 representative cases</h2>
+<p><a href="contact_sheets/TP_contact_sheet.png">Open contact sheet</a></p>
+<img class="contact" src="contact_sheets/TP_contact_sheet.png" alt="True Positives (TP) contact sheet">
+<article><h3>bracket_black_tp_0035 ? score 185954.468750</h3>
+<p>Image label: 1 ? prediction: 1 ? outcome: TP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/003.png</code></p><div class="grid">
+<figure><a href="assets/tp/bracket_black_tp_0035_image.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0035_image.png" alt="Input image for bracket_black_tp_0035"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0035_ground_truth.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0035_ground_truth.png" alt="Ground-truth mask for bracket_black_tp_0035"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0035_predicted_mask.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0035_predicted_mask.png" alt="Predicted binary mask for bracket_black_tp_0035"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0035_heatmap.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0035_heatmap.png" alt="Anomaly heatmap for bracket_black_tp_0035"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0035_normalized_map.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0035_normalized_map.png" alt="Normalized anomaly map for bracket_black_tp_0035"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0035_overlay.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0035_overlay.png" alt="Overlay for bracket_black_tp_0035"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tp_0038 ? score 190177.421875</h3>
+<p>Image label: 1 ? prediction: 1 ? outcome: TP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/006.png</code></p><div class="grid">
+<figure><a href="assets/tp/bracket_black_tp_0038_image.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0038_image.png" alt="Input image for bracket_black_tp_0038"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0038_ground_truth.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0038_ground_truth.png" alt="Ground-truth mask for bracket_black_tp_0038"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0038_predicted_mask.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0038_predicted_mask.png" alt="Predicted binary mask for bracket_black_tp_0038"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0038_heatmap.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0038_heatmap.png" alt="Anomaly heatmap for bracket_black_tp_0038"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0038_normalized_map.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0038_normalized_map.png" alt="Normalized anomaly map for bracket_black_tp_0038"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0038_overlay.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0038_overlay.png" alt="Overlay for bracket_black_tp_0038"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tp_0041 ? score 78058.218750</h3>
+<p>Image label: 1 ? prediction: 1 ? outcome: TP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/hole/009.png</code></p><div class="grid">
+<figure><a href="assets/tp/bracket_black_tp_0041_image.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0041_image.png" alt="Input image for bracket_black_tp_0041"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0041_ground_truth.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0041_ground_truth.png" alt="Ground-truth mask for bracket_black_tp_0041"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0041_predicted_mask.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0041_predicted_mask.png" alt="Predicted binary mask for bracket_black_tp_0041"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0041_heatmap.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0041_heatmap.png" alt="Anomaly heatmap for bracket_black_tp_0041"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0041_normalized_map.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0041_normalized_map.png" alt="Normalized anomaly map for bracket_black_tp_0041"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0041_overlay.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0041_overlay.png" alt="Overlay for bracket_black_tp_0041"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tp_0049 ? score 43979.562500</h3>
+<p>Image label: 1 ? prediction: 1 ? outcome: TP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/scratches/005.png</code></p><div class="grid">
+<figure><a href="assets/tp/bracket_black_tp_0049_image.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0049_image.png" alt="Input image for bracket_black_tp_0049"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0049_ground_truth.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0049_ground_truth.png" alt="Ground-truth mask for bracket_black_tp_0049"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0049_predicted_mask.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0049_predicted_mask.png" alt="Predicted binary mask for bracket_black_tp_0049"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0049_heatmap.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0049_heatmap.png" alt="Anomaly heatmap for bracket_black_tp_0049"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0049_normalized_map.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0049_normalized_map.png" alt="Normalized anomaly map for bracket_black_tp_0049"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0049_overlay.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0049_overlay.png" alt="Overlay for bracket_black_tp_0049"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+<article><h3>bracket_black_tp_0050 ? score 71513.945312</h3>
+<p>Image label: 1 ? prediction: 1 ? outcome: TP ? image threshold: 33423.9091504 ? pixel threshold: 907.901595459</p>
+<p class="sample">Sample ID: <code>mpdd:bracket_black:MPDD/bracket_black/test/scratches/006.png</code></p><div class="grid">
+<figure><a href="assets/tp/bracket_black_tp_0050_image.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0050_image.png" alt="Input image for bracket_black_tp_0050"></a><figcaption>Input image</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0050_ground_truth.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0050_ground_truth.png" alt="Ground-truth mask for bracket_black_tp_0050"></a><figcaption>Ground-truth mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0050_predicted_mask.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0050_predicted_mask.png" alt="Predicted binary mask for bracket_black_tp_0050"></a><figcaption>Predicted binary mask</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0050_heatmap.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0050_heatmap.png" alt="Anomaly heatmap for bracket_black_tp_0050"></a><figcaption>Anomaly heatmap</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0050_normalized_map.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0050_normalized_map.png" alt="Normalized anomaly map for bracket_black_tp_0050"></a><figcaption>Normalized anomaly map</figcaption></figure>
+<figure><a href="assets/tp/bracket_black_tp_0050_overlay.png"><img loading="lazy" src="assets/tp/bracket_black_tp_0050_overlay.png" alt="Overlay for bracket_black_tp_0050"></a><figcaption>Overlay</figcaption></figure>
+</div></article>
+</section>
+</main></body></html>

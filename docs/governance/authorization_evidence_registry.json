@@ -1,0 +1,76 @@
+{
+  "schema_name": "industrialguard.authorization_evidence_registry",
+  "schema_version": "1.0",
+  "registry_role": "owner_review_ledger_not_runtime_authorization",
+  "reviewed_at": "2026-12-14",
+  "datasets": [
+    {
+      "dataset_id": "mpdd",
+      "dataset_name": "Metal Parts Defect Detection Dataset (MPDD)",
+      "source_url": "https://github.com/stepanje/MPDD",
+      "rights_holder": "MPDD authors / rights holder not independently established",
+      "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (repository LICENSE; archive scope unresolved)",
+      "license_version": "4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "acquisition_date": null,
+      "acquisition_method": "Owner reports download through the README-linked VUT SharePoint ZIP transformation flow; details unverified.",
+      "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+      "archive_sha256_record_status": "carried_forward_from_prior_audit_not_recomputed_in_phase_1_1",
+      "permitted_uses": ["The repository LICENSE states noncommercial reproduction/sharing and adaptation subject to CC BY-NC-SA 4.0; applicability to all linked archive contents and this project's exact scope remains under review."],
+      "prohibited_uses": ["Commercial use under the reported CC BY-NC-SA 4.0 terms."],
+      "redistribution_conditions": "No raw archive/image redistribution approved; confirm license scope, attribution and any third-party restrictions first.",
+      "derivative_model_conditions": "Whether sharing trained weights constitutes or contains adapted material is unresolved; do not distribute checkpoints without separate review/permission.",
+      "attribution_requirements": "Cite Jezek et al. (2021), retain supplied creator/copyright/license/disclaimer notices when sharing licensed material, link to source/license, and mark modifications as applicable.",
+      "evidence_files": [
+        {"path": "reports/experiments/phase11/governance/mpdd_official_source_provenance_review.md", "evidence_sha256": "150a6416eafe8f6b0d8985742c5f4287b05871cbc50e6e8465389e0fff78acc5", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "review report; not rights-holder permission"},
+        {"path": "reports/experiments/phase11/governance/mpdd_license_review.json", "evidence_sha256": "06a004e5ae932c9a42c54b0e5211af3e329fee6ffe58fd87773cd188b5cfe8c2", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "review metadata; legal_review=false"},
+        {"path": "reports/experiments/phase11/governance/project_owner_usage_attestation.json", "evidence_sha256": "15f962d4c603bd03548b5ba75eed284f47e20bebfcec449de55f37c18874b0e0", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "owner declaration; unsigned and identity unverified"},
+        {"path": "reports/experiments/phase11/governance/archive_inventory_summary.json", "evidence_sha256": "202990475b22ee54ab3a61448c71632371f3723d4183ac9f6f4d5ae8f415b263", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "prior inventory report; not a rights grant"},
+        {"path": "reports/experiments/phase11/manifests/mpdd_governance_manifest_draft.json", "evidence_sha256": "a678a02b2eb2fc297d3778ffc2164adf7e1e97b85df9cbc9bdf43041f89c6a02", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "draft inventory; not approved"}
+      ],
+      "authorization_contact": ["Stepan.Jezek1@vut.cz", "burgetrm@vutbr.cz"],
+      "permission_request_date": null,
+      "permission_response_date": null,
+      "permission_document": null,
+      "authorization_status": "PENDING",
+      "verification_date": "2026-12-14",
+      "reviewer": null,
+      "unresolved_restrictions": ["Exact dataset-level scope of repository LICENSE for SharePoint archive.", "Rights in all included items and authority of licensor.", "Historical download event and transformation output not independently bound to recorded archive SHA-256.", "No reply to a permission/clarification request; draft not sent.", "Academic/noncommercial scope is owner-declared, not signed or institutionally approved.", "TEST sample exposure and independence remain restricted as recorded in quarantine registry."],
+      "notes": "Public MPDD README links to a VUT SharePoint download and requests citation of the 2021 paper. Current public source observation is not pinned to a reviewed commit/blob and does not prove the historical download contents. No rights-holder permission was obtained."
+    },
+    {
+      "dataset_id": "mvtec",
+      "dataset_name": "MVTec Anomaly Detection Dataset (MVTec AD)",
+      "source_url": "https://www.mvtec.com/research-teaching/datasets/mvtec-ad",
+      "rights_holder": "MVTec dataset publisher; legal rights scope for every included element not independently adjudicated",
+      "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International",
+      "license_version": "4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "acquisition_date": null,
+      "acquisition_method": null,
+      "archive_sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+      "archive_sha256_record_status": "carried_forward_from_phase_8_6_5a_audit_not_recomputed_in_phase_1_1",
+      "permitted_uses": ["The official MVTec dataset page states CC BY-NC-SA 4.0; noncommercial use subject to license terms and attribution/share-alike conditions."],
+      "prohibited_uses": ["Commercial use under the official dataset page's stated license; no project commercial authorization exists."],
+      "redistribution_conditions": "No raw dataset redistribution approved by this project; comply with license conditions and verify any additional rights/terms before sharing.",
+      "derivative_model_conditions": "Treatment of trained weights/adaptations is fact-specific and not resolved; do not distribute checkpoints until reviewed.",
+      "attribution_requirements": "Use the official dataset paper citation; give appropriate credit, link to source/license, and indicate changes when sharing material as required by CC BY-NC-SA 4.0.",
+      "evidence_files": [
+        {"path": "reports/research/phase8_6_5a1/dataset_provenance_status.json", "evidence_sha256": "f8748306c65eae6a4b789bae16f7ad53891f83c92b40fa7867e78d028b96e227", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "prior project audit; not a rights-holder approval"},
+        {"path": "reports/research/phase8_6_5a2/provenance_and_licensing_report.md", "evidence_sha256": "752d4450ee9fcb0cafa3afdc5553542cbe0ba1e0d8629a5faea144059ef7d5fc", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "prior project report"},
+        {"path": "reports/research/phase8_6_5a2/local_remote_history_report.md", "evidence_sha256": "02018bfb30c5e8907b3dbbf5a08e1fbb3ea1c21cf01a00327ee26b7bc8ee1d17", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "local scoped audit; remote history unavailable"},
+        {"path": "reports/research/phase8_6_5a2/quarantine_decisions.json", "evidence_sha256": "07be1a49568e8acfe2cc52fdaedf50252e3933a3f524cfbdbee952d7341e7bc3", "integrity_status": "INTEGRITY_VERIFIED_AT_LEDGER_CREATION", "source_authentication": "prior quarantine decision record"}
+      ],
+      "authorization_contact": ["https://www.mvtec.com/contact"],
+      "permission_request_date": null,
+      "permission_response_date": null,
+      "permission_document": null,
+      "authorization_status": "PENDING",
+      "verification_date": "2026-12-14",
+      "reviewer": null,
+      "unresolved_restrictions": ["Project-specific scope and institutional noncommercial context have not been reviewed/approved.", "No commercial permission.", "Rights in third-party contents and treatment of trained weights/visualizations for public sharing need review where applicable.", "Remote MLflow history was not available in the previous MVTec history audit.", "MVTec screw/test is quarantined due to unidentifiable prior exposure; metal_nut/test exposure remains unknown and quarantined."],
+      "notes": "The official MVTec page states that MVTec AD data are released under CC BY-NC-SA 4.0 and says commercial use is not allowed. This verifies the public dataset license notice, not project authorization under the production runtime gate."
+    }
+  ]
+}
+

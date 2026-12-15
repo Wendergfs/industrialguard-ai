@@ -1,0 +1,76 @@
+{
+  "calibration_artifact": {
+    "kind": "calibration",
+    "path": "reports/phase11/calibration/v2/multiscale_0p85_1_1p15/patchcore/metal_plate.json",
+    "sha256": "279d21b7c3761a3c4966a78205dac635f6b8f5f30c06b671e3be30eac36c336c"
+  },
+  "calibration_quantile": 0.995,
+  "calibration_sample_count": 5,
+  "category": "metal_plate",
+  "checkpoint_artifacts": [
+    {
+      "component_model": "patchcore",
+      "kind": "checkpoint",
+      "path": "reports/phase10/phase10_8/runs/phase10-8-20261213T150230Z-707415a8/patchcore/metal_plate/model.pt",
+      "sha256": "8bf7f419e010c239b7957c04fe54f368214e9558b1be082094e3531054f911c9",
+      "size_bytes": 45518095
+    }
+  ],
+  "configuration": {
+    "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+    "calibration_quantile": 0.995,
+    "calibration_sample_count": 5,
+    "category": "metal_plate",
+    "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+    "image_size": 256,
+    "inference_scales": [
+      0.85,
+      1.0,
+      1.15
+    ],
+    "model_config": {
+      "patchcore": {
+        "backbone_name": "resnet18",
+        "coreset_ratio": 0.05,
+        "max_candidates": 8192,
+        "max_memory_bank": 2048,
+        "patch_stride": 4,
+        "pretrained": true,
+        "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+        "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+        "pretrained_weights_source": "local torchvision cache",
+        "query_chunk_size": 2048,
+        "seed": 42,
+        "smoothing_sigma": 2.0
+      }
+    },
+    "profile": "multiscale"
+  },
+  "configuration_fingerprint": "da45aca2a9160197db6875e8bb94958c4e99e0bafa9ac1272f394b7718e0bc82",
+  "created_at": "2026-12-13T18:57:51.230000+00:00",
+  "device": "cpu",
+  "evaluation_designation": "EXPLORATORY_TEST_REUSED_NOT_INDEPENDENT_VALIDATION",
+  "image_size": 256,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "lifecycle_status": "imported_existing_checkpoint",
+  "metric_provenance": "copied from existing Phase 11 comparison; no evaluation performed during registration",
+  "model_name": "patchcore",
+  "model_version": "11",
+  "profile": "multiscale",
+  "random_seed": 42,
+  "registry_key": "patchcore:metal_plate:multiscale",
+  "schema_version": 1,
+  "software": {
+    "industrialguard": "0.1.0",
+    "mlflow": "3.18.0",
+    "python": "3.14.4",
+    "torch": "2.14.0"
+  },
+  "source_evaluation_run_id": "phase11-exploratory-20261213T170312Z",
+  "source_execution_run_id": "phase10-8-20261213T150230Z-707415a8",
+  "source_mlflow_run_id": null
+}

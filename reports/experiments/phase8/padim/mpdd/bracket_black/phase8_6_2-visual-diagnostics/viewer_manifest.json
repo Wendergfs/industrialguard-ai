@@ -1,0 +1,529 @@
+{
+  "cases": [
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fn/bracket_black_fn_0032_heatmap.png",
+        "Ground-truth mask": "assets/fn/bracket_black_fn_0032_ground_truth.png",
+        "Input image": "assets/fn/bracket_black_fn_0032_image.png",
+        "Normalized anomaly map": "assets/fn/bracket_black_fn_0032_normalized_map.png",
+        "Overlay": "assets/fn/bracket_black_fn_0032_overlay.png",
+        "Predicted binary mask": "assets/fn/bracket_black_fn_0032_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 9558.068359375,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "fn",
+      "pixel_metrics": {
+        "pixel_dice": 0.05449591280653951,
+        "pixel_fn": 25,
+        "pixel_fp": 3098,
+        "pixel_iou": 0.028011204481792718,
+        "pixel_precision": 0.028230865746549563,
+        "pixel_recall": 0.782608695652174,
+        "pixel_tn": 62323,
+        "pixel_tp": 90
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/000.png",
+      "stem": "bracket_black_fn_0032"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fn/bracket_black_fn_0033_heatmap.png",
+        "Ground-truth mask": "assets/fn/bracket_black_fn_0033_ground_truth.png",
+        "Input image": "assets/fn/bracket_black_fn_0033_image.png",
+        "Normalized anomaly map": "assets/fn/bracket_black_fn_0033_normalized_map.png",
+        "Overlay": "assets/fn/bracket_black_fn_0033_overlay.png",
+        "Predicted binary mask": "assets/fn/bracket_black_fn_0033_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 7802.341796875,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "fn",
+      "pixel_metrics": {
+        "pixel_dice": 0.0,
+        "pixel_fn": 106,
+        "pixel_fp": 1884,
+        "pixel_iou": 0.0,
+        "pixel_precision": 0.0,
+        "pixel_recall": 0.0,
+        "pixel_tn": 63546,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/001.png",
+      "stem": "bracket_black_fn_0033"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fn/bracket_black_fn_0034_heatmap.png",
+        "Ground-truth mask": "assets/fn/bracket_black_fn_0034_ground_truth.png",
+        "Input image": "assets/fn/bracket_black_fn_0034_image.png",
+        "Normalized anomaly map": "assets/fn/bracket_black_fn_0034_normalized_map.png",
+        "Overlay": "assets/fn/bracket_black_fn_0034_overlay.png",
+        "Predicted binary mask": "assets/fn/bracket_black_fn_0034_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 10816.8505859375,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "fn",
+      "pixel_metrics": {
+        "pixel_dice": 0.0675371454299865,
+        "pixel_fn": 18,
+        "pixel_fp": 2053,
+        "pixel_iou": 0.03494874184529357,
+        "pixel_precision": 0.03524436090225564,
+        "pixel_recall": 0.8064516129032258,
+        "pixel_tn": 63390,
+        "pixel_tp": 75
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/002.png",
+      "stem": "bracket_black_fn_0034"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fn/bracket_black_fn_0036_heatmap.png",
+        "Ground-truth mask": "assets/fn/bracket_black_fn_0036_ground_truth.png",
+        "Input image": "assets/fn/bracket_black_fn_0036_image.png",
+        "Normalized anomaly map": "assets/fn/bracket_black_fn_0036_normalized_map.png",
+        "Overlay": "assets/fn/bracket_black_fn_0036_overlay.png",
+        "Predicted binary mask": "assets/fn/bracket_black_fn_0036_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 10485.640625,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "fn",
+      "pixel_metrics": {
+        "pixel_dice": 0.0,
+        "pixel_fn": 46,
+        "pixel_fp": 2011,
+        "pixel_iou": 0.0,
+        "pixel_precision": 0.0,
+        "pixel_recall": 0.0,
+        "pixel_tn": 63479,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/004.png",
+      "stem": "bracket_black_fn_0036"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fn/bracket_black_fn_0037_heatmap.png",
+        "Ground-truth mask": "assets/fn/bracket_black_fn_0037_ground_truth.png",
+        "Input image": "assets/fn/bracket_black_fn_0037_image.png",
+        "Normalized anomaly map": "assets/fn/bracket_black_fn_0037_normalized_map.png",
+        "Overlay": "assets/fn/bracket_black_fn_0037_overlay.png",
+        "Predicted binary mask": "assets/fn/bracket_black_fn_0037_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 22298.3828125,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "fn",
+      "pixel_metrics": {
+        "pixel_dice": 0.001248829222603809,
+        "pixel_fn": 94,
+        "pixel_fp": 3105,
+        "pixel_iou": 0.0006248047485160887,
+        "pixel_precision": 0.000643707756678468,
+        "pixel_recall": 0.020833333333333332,
+        "pixel_tn": 62335,
+        "pixel_tp": 2
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/005.png",
+      "stem": "bracket_black_fn_0037"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fp/bracket_black_fp_0017_heatmap.png",
+        "Ground-truth mask": "assets/fp/bracket_black_fp_0017_ground_truth.png",
+        "Input image": "assets/fp/bracket_black_fp_0017_image.png",
+        "Normalized anomaly map": "assets/fp/bracket_black_fp_0017_normalized_map.png",
+        "Overlay": "assets/fp/bracket_black_fp_0017_overlay.png",
+        "Predicted binary mask": "assets/fp/bracket_black_fp_0017_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 49408.58203125,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "fp",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 5659,
+        "pixel_iou": null,
+        "pixel_precision": 0.0,
+        "pixel_recall": null,
+        "pixel_tn": 59877,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/017.png",
+      "stem": "bracket_black_fp_0017"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fp/bracket_black_fp_0020_heatmap.png",
+        "Ground-truth mask": "assets/fp/bracket_black_fp_0020_ground_truth.png",
+        "Input image": "assets/fp/bracket_black_fp_0020_image.png",
+        "Normalized anomaly map": "assets/fp/bracket_black_fp_0020_normalized_map.png",
+        "Overlay": "assets/fp/bracket_black_fp_0020_overlay.png",
+        "Predicted binary mask": "assets/fp/bracket_black_fp_0020_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 92419.1328125,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "fp",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 4758,
+        "pixel_iou": null,
+        "pixel_precision": 0.0,
+        "pixel_recall": null,
+        "pixel_tn": 60778,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/020.png",
+      "stem": "bracket_black_fp_0020"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/fp/bracket_black_fp_0024_heatmap.png",
+        "Ground-truth mask": "assets/fp/bracket_black_fp_0024_ground_truth.png",
+        "Input image": "assets/fp/bracket_black_fp_0024_image.png",
+        "Normalized anomaly map": "assets/fp/bracket_black_fp_0024_normalized_map.png",
+        "Overlay": "assets/fp/bracket_black_fp_0024_overlay.png",
+        "Predicted binary mask": "assets/fp/bracket_black_fp_0024_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 446838.25,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "fp",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 5807,
+        "pixel_iou": null,
+        "pixel_precision": 0.0,
+        "pixel_recall": null,
+        "pixel_tn": 59729,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/024.png",
+      "stem": "bracket_black_fp_0024"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tn/bracket_black_tn_0000_heatmap.png",
+        "Ground-truth mask": "assets/tn/bracket_black_tn_0000_ground_truth.png",
+        "Input image": "assets/tn/bracket_black_tn_0000_image.png",
+        "Normalized anomaly map": "assets/tn/bracket_black_tn_0000_normalized_map.png",
+        "Overlay": "assets/tn/bracket_black_tn_0000_overlay.png",
+        "Predicted binary mask": "assets/tn/bracket_black_tn_0000_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 798.8597412109375,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "tn",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 0,
+        "pixel_iou": null,
+        "pixel_precision": null,
+        "pixel_recall": null,
+        "pixel_tn": 65536,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/000.png",
+      "stem": "bracket_black_tn_0000"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tn/bracket_black_tn_0001_heatmap.png",
+        "Ground-truth mask": "assets/tn/bracket_black_tn_0001_ground_truth.png",
+        "Input image": "assets/tn/bracket_black_tn_0001_image.png",
+        "Normalized anomaly map": "assets/tn/bracket_black_tn_0001_normalized_map.png",
+        "Overlay": "assets/tn/bracket_black_tn_0001_overlay.png",
+        "Predicted binary mask": "assets/tn/bracket_black_tn_0001_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 1572.2373046875,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "tn",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 41,
+        "pixel_iou": null,
+        "pixel_precision": 0.0,
+        "pixel_recall": null,
+        "pixel_tn": 65495,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/001.png",
+      "stem": "bracket_black_tn_0001"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tn/bracket_black_tn_0002_heatmap.png",
+        "Ground-truth mask": "assets/tn/bracket_black_tn_0002_ground_truth.png",
+        "Input image": "assets/tn/bracket_black_tn_0002_image.png",
+        "Normalized anomaly map": "assets/tn/bracket_black_tn_0002_normalized_map.png",
+        "Overlay": "assets/tn/bracket_black_tn_0002_overlay.png",
+        "Predicted binary mask": "assets/tn/bracket_black_tn_0002_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 1055.52001953125,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "tn",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 21,
+        "pixel_iou": null,
+        "pixel_precision": 0.0,
+        "pixel_recall": null,
+        "pixel_tn": 65515,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/002.png",
+      "stem": "bracket_black_tn_0002"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tn/bracket_black_tn_0003_heatmap.png",
+        "Ground-truth mask": "assets/tn/bracket_black_tn_0003_ground_truth.png",
+        "Input image": "assets/tn/bracket_black_tn_0003_image.png",
+        "Normalized anomaly map": "assets/tn/bracket_black_tn_0003_normalized_map.png",
+        "Overlay": "assets/tn/bracket_black_tn_0003_overlay.png",
+        "Predicted binary mask": "assets/tn/bracket_black_tn_0003_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 268.7214660644531,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "tn",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 0,
+        "pixel_iou": null,
+        "pixel_precision": null,
+        "pixel_recall": null,
+        "pixel_tn": 65536,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/003.png",
+      "stem": "bracket_black_tn_0003"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tn/bracket_black_tn_0004_heatmap.png",
+        "Ground-truth mask": "assets/tn/bracket_black_tn_0004_ground_truth.png",
+        "Input image": "assets/tn/bracket_black_tn_0004_image.png",
+        "Normalized anomaly map": "assets/tn/bracket_black_tn_0004_normalized_map.png",
+        "Overlay": "assets/tn/bracket_black_tn_0004_overlay.png",
+        "Predicted binary mask": "assets/tn/bracket_black_tn_0004_predicted_mask.png"
+      },
+      "image_prediction": 0,
+      "image_score": 373.7994079589844,
+      "image_threshold": 33423.90915039061,
+      "label": 0,
+      "outcome": "tn",
+      "pixel_metrics": {
+        "pixel_dice": null,
+        "pixel_fn": 0,
+        "pixel_fp": 0,
+        "pixel_iou": null,
+        "pixel_precision": null,
+        "pixel_recall": null,
+        "pixel_tn": 65536,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/good/004.png",
+      "stem": "bracket_black_tn_0004"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tp/bracket_black_tp_0035_heatmap.png",
+        "Ground-truth mask": "assets/tp/bracket_black_tp_0035_ground_truth.png",
+        "Input image": "assets/tp/bracket_black_tp_0035_image.png",
+        "Normalized anomaly map": "assets/tp/bracket_black_tp_0035_normalized_map.png",
+        "Overlay": "assets/tp/bracket_black_tp_0035_overlay.png",
+        "Predicted binary mask": "assets/tp/bracket_black_tp_0035_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 185954.46875,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "tp",
+      "pixel_metrics": {
+        "pixel_dice": 0.010689170182841068,
+        "pixel_fn": 44,
+        "pixel_fp": 3473,
+        "pixel_iou": 0.0053733031674208145,
+        "pixel_precision": 0.005441008018327606,
+        "pixel_recall": 0.30158730158730157,
+        "pixel_tn": 62000,
+        "pixel_tp": 19
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/003.png",
+      "stem": "bracket_black_tp_0035"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tp/bracket_black_tp_0038_heatmap.png",
+        "Ground-truth mask": "assets/tp/bracket_black_tp_0038_ground_truth.png",
+        "Input image": "assets/tp/bracket_black_tp_0038_image.png",
+        "Normalized anomaly map": "assets/tp/bracket_black_tp_0038_normalized_map.png",
+        "Overlay": "assets/tp/bracket_black_tp_0038_overlay.png",
+        "Predicted binary mask": "assets/tp/bracket_black_tp_0038_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 190177.421875,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "tp",
+      "pixel_metrics": {
+        "pixel_dice": 0.0,
+        "pixel_fn": 76,
+        "pixel_fp": 5330,
+        "pixel_iou": 0.0,
+        "pixel_precision": 0.0,
+        "pixel_recall": 0.0,
+        "pixel_tn": 60130,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/006.png",
+      "stem": "bracket_black_tp_0038"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tp/bracket_black_tp_0041_heatmap.png",
+        "Ground-truth mask": "assets/tp/bracket_black_tp_0041_ground_truth.png",
+        "Input image": "assets/tp/bracket_black_tp_0041_image.png",
+        "Normalized anomaly map": "assets/tp/bracket_black_tp_0041_normalized_map.png",
+        "Overlay": "assets/tp/bracket_black_tp_0041_overlay.png",
+        "Predicted binary mask": "assets/tp/bracket_black_tp_0041_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 78058.21875,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "tp",
+      "pixel_metrics": {
+        "pixel_dice": 0.0,
+        "pixel_fn": 77,
+        "pixel_fp": 12728,
+        "pixel_iou": 0.0,
+        "pixel_precision": 0.0,
+        "pixel_recall": 0.0,
+        "pixel_tn": 52731,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/hole/009.png",
+      "stem": "bracket_black_tp_0041"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tp/bracket_black_tp_0049_heatmap.png",
+        "Ground-truth mask": "assets/tp/bracket_black_tp_0049_ground_truth.png",
+        "Input image": "assets/tp/bracket_black_tp_0049_image.png",
+        "Normalized anomaly map": "assets/tp/bracket_black_tp_0049_normalized_map.png",
+        "Overlay": "assets/tp/bracket_black_tp_0049_overlay.png",
+        "Predicted binary mask": "assets/tp/bracket_black_tp_0049_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 43979.5625,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "tp",
+      "pixel_metrics": {
+        "pixel_dice": 0.0,
+        "pixel_fn": 109,
+        "pixel_fp": 243,
+        "pixel_iou": 0.0,
+        "pixel_precision": 0.0,
+        "pixel_recall": 0.0,
+        "pixel_tn": 65184,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/scratches/005.png",
+      "stem": "bracket_black_tp_0049"
+    },
+    {
+      "assets": {
+        "Anomaly heatmap": "assets/tp/bracket_black_tp_0050_heatmap.png",
+        "Ground-truth mask": "assets/tp/bracket_black_tp_0050_ground_truth.png",
+        "Input image": "assets/tp/bracket_black_tp_0050_image.png",
+        "Normalized anomaly map": "assets/tp/bracket_black_tp_0050_normalized_map.png",
+        "Overlay": "assets/tp/bracket_black_tp_0050_overlay.png",
+        "Predicted binary mask": "assets/tp/bracket_black_tp_0050_predicted_mask.png"
+      },
+      "image_prediction": 1,
+      "image_score": 71513.9453125,
+      "image_threshold": 33423.90915039061,
+      "label": 1,
+      "outcome": "tp",
+      "pixel_metrics": {
+        "pixel_dice": 0.0,
+        "pixel_fn": 95,
+        "pixel_fp": 2105,
+        "pixel_iou": 0.0,
+        "pixel_precision": 0.0,
+        "pixel_recall": 0.0,
+        "pixel_tn": 63336,
+        "pixel_tp": 0
+      },
+      "pixel_threshold": 907.9015954589754,
+      "sample_id": "mpdd:bracket_black:MPDD/bracket_black/test/scratches/006.png",
+      "stem": "bracket_black_tp_0050"
+    }
+  ],
+  "category": "bracket_black",
+  "dataset": "mpdd",
+  "historical_confusion": {
+    "fn": 41,
+    "fp": 3,
+    "tn": 29,
+    "tp": 6
+  },
+  "image_threshold": 33423.90915039061,
+  "model": "padim",
+  "pixel_threshold": 907.9015954589754,
+  "representative_case_count": 18,
+  "representative_cases_only": true,
+  "schema_version": 1,
+  "source_export": "phase8-baseline-export.zip",
+  "source_export_sha256": "3de9871ed7267799c2a74ad191a06442019b483f6b68a1319ac08e7a04960a30",
+  "source_manifest_payload_files": 313,
+  "test_image_count": 79,
+  "threshold_quantile": 0.995,
+  "threshold_selection": "normal_quantile",
+  "threshold_source": "normal validation only"
+}

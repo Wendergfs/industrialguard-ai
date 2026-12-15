@@ -1,0 +1,45 @@
+name: industrialguard-pipeline
+
+services:
+  pipeline:
+    image: industrialguard-ai-pipeline:phase5
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    init: true
+    restart: "no"
+    environment:
+      INDUSTRIALGUARD_REPORT_DIR: /app/reports/experiments/phase4
+      INDUSTRIALGUARD_LOG_FILE: /var/lib/industrialguard/logs/pipeline.log
+      PREFECT_HOME: /var/lib/industrialguard/prefect
+      PREFECT_LOGGING_LEVEL: ${PREFECT_LOGGING_LEVEL:-INFO}
+      DVC_SITE_CACHE_DIR: /var/lib/industrialguard/dvc-site-cache
+    command: ["--mode", "${INDUSTRIALGUARD_MODE:-full}"]
+    volumes:
+      - type: bind
+        source: ./params.yaml
+        target: /app/params.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./dvc.lock
+        target: /app/dvc.lock
+        bind:
+          create_host_path: false
+      - dvc_cache:/var/lib/industrialguard/dvc-cache
+      - dvc_site_cache:/var/lib/industrialguard/dvc-site-cache
+      - phase2_synthetic:/app/.cache/phase2_synthetic
+      - phase3_synthetic:/app/.cache/phase3_synthetic
+      - prefect_home:/var/lib/industrialguard/prefect
+      - phase4_reports:/app/reports/experiments/phase4
+      - pipeline_logs:/var/lib/industrialguard/logs
+
+volumes:
+  dvc_cache:
+  dvc_site_cache:
+  phase2_synthetic:
+  phase3_synthetic:
+  prefect_home:
+  phase4_reports:
+  pipeline_logs:

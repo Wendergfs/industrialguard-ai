@@ -1,0 +1,352 @@
+schema: '2.0'
+stages:
+  generate_data:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline 
+      generate_data --params params.yaml
+    deps:
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    params:
+      params.yaml:
+        generation:
+          seed: 42
+          image_size: 64
+          samples:
+            train_normal: 12
+            calibration_normal: 6
+            test_normal: 4
+            test_anomalous: 6
+    outs:
+    - path: .cache/phase2_synthetic/raw
+      hash: md5
+      md5: edf6104075ba1c939d763190a74dcc39.dir
+      size: 28480
+      nfiles: 58
+  validate_data:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline 
+      validate_data --params params.yaml
+    deps:
+    - path: .cache/phase2_synthetic/raw
+      hash: md5
+      md5: edf6104075ba1c939d763190a74dcc39.dir
+      size: 28480
+      nfiles: 58
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    outs:
+    - path: .cache/phase2_synthetic/validation_report.json
+      hash: md5
+      md5: 1701da1753aecf2c0cf42ac76c0f2ea4
+      size: 400
+  preprocess:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline 
+      preprocess --params params.yaml
+    deps:
+    - path: .cache/phase2_synthetic/raw
+      hash: md5
+      md5: edf6104075ba1c939d763190a74dcc39.dir
+      size: 28480
+      nfiles: 58
+    - path: .cache/phase2_synthetic/validation_report.json
+      hash: md5
+      md5: 1701da1753aecf2c0cf42ac76c0f2ea4
+      size: 400
+    - path: src/industrialguard/data/transforms.py
+      hash: md5
+      md5: 48bd0f56686a8d56bfaa1f6684ab936b
+      size: 5988
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    params:
+      params.yaml:
+        preprocessing:
+          image_size: 64
+          normalize: true
+    outs:
+    - path: .cache/phase2_synthetic/prepared
+      hash: md5
+      md5: 515bcad9255dc6c90490993abf220ea7.dir
+      size: 1907421
+      nfiles: 29
+  train:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline train 
+      --params params.yaml
+    deps:
+    - path: .cache/phase2_synthetic/prepared
+      hash: md5
+      md5: 515bcad9255dc6c90490993abf220ea7.dir
+      size: 1907421
+      nfiles: 29
+    - path: .cache/phase2_synthetic/raw
+      hash: md5
+      md5: edf6104075ba1c939d763190a74dcc39.dir
+      size: 28480
+      nfiles: 58
+    - path: src/industrialguard/benchmarking/adapters.py
+      hash: md5
+      md5: 57e55c9400adebbc354236210ebab2f1
+      size: 3946
+    - path: src/industrialguard/benchmarking/engine.py
+      hash: md5
+      md5: 29d9fab5eb2cd8a251811a8d5d08915d
+      size: 31906
+    - path: src/industrialguard/benchmarking/synthetic_scope.py
+      hash: md5
+      md5: 29ef8113b3bbad9813296effea30c18c
+      size: 14162
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    - path: src/industrialguard/models/backbones.py
+      hash: md5
+      md5: 166f006f33971a1601e3d329f3232e30
+      size: 2690
+    - path: src/industrialguard/models/base.py
+      hash: md5
+      md5: adb7e54dba311fdaf17571c74ac3aaa9
+      size: 16426
+    - path: src/industrialguard/models/checkpoint_metadata.py
+      hash: md5
+      md5: 3169a73a007923cb06ca6a1482debed3
+      size: 9656
+    - path: src/industrialguard/models/padim.py
+      hash: md5
+      md5: 82a56dfd878a2a3f50c4cb35c92075fd
+      size: 13372
+    - path: src/industrialguard/models/postprocessing.py
+      hash: md5
+      md5: d2018fd92e16fb52b39ff7e634b8687f
+      size: 1370
+    params:
+      params.yaml:
+        generation.seed: 42
+        model:
+          name: padim
+          backbone: resnet18
+          pretrained: false
+          feature_dim: 16
+          covariance_epsilon: 0.0001
+          patch_batch_size: 64
+          smoothing_sigma: 1.0
+          device: cpu
+    outs:
+    - path: .cache/phase2_synthetic/model
+      hash: md5
+      md5: 2b6e5c0781a51f0cc35e2e8d99ad30d9.dir
+      size: 45073026
+      nfiles: 2
+  evaluate:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline 
+      evaluate --params params.yaml
+    deps:
+    - path: .cache/phase2_synthetic/model/padim_synthetic.pt
+      hash: md5
+      md5: 6f60c4dff81f74b3f6858da024669615
+      size: 45072145
+    - path: .cache/phase2_synthetic/prepared
+      hash: md5
+      md5: 515bcad9255dc6c90490993abf220ea7.dir
+      size: 1907421
+      nfiles: 29
+    - path: .cache/phase2_synthetic/raw
+      hash: md5
+      md5: edf6104075ba1c939d763190a74dcc39.dir
+      size: 28480
+      nfiles: 58
+    - path: src/industrialguard/benchmarking/adapters.py
+      hash: md5
+      md5: 57e55c9400adebbc354236210ebab2f1
+      size: 3946
+    - path: src/industrialguard/benchmarking/contracts.py
+      hash: md5
+      md5: e231fb8fef6ca1ca2ace63cbc51b1a39
+      size: 10136
+    - path: src/industrialguard/benchmarking/engine.py
+      hash: md5
+      md5: 29d9fab5eb2cd8a251811a8d5d08915d
+      size: 31906
+    - path: src/industrialguard/benchmarking/metrics.py
+      hash: md5
+      md5: a3b107351069e5188d67ffa6ec26f10d
+      size: 6294
+    - path: src/industrialguard/benchmarking/synthetic_scope.py
+      hash: md5
+      md5: 29ef8113b3bbad9813296effea30c18c
+      size: 14162
+    - path: src/industrialguard/evaluation/diagnostic_contract.py
+      hash: md5
+      md5: 4458104b4fad56a80eb8629cac7bd529
+      size: 10793
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    - path: src/industrialguard/mlops/provenance.py
+      hash: md5
+      md5: 555231ce71a05895f80d30fbad3b1e61
+      size: 7270
+    - path: src/industrialguard/models/backbones.py
+      hash: md5
+      md5: 166f006f33971a1601e3d329f3232e30
+      size: 2690
+    - path: src/industrialguard/models/base.py
+      hash: md5
+      md5: adb7e54dba311fdaf17571c74ac3aaa9
+      size: 16426
+    - path: src/industrialguard/models/checkpoint_metadata.py
+      hash: md5
+      md5: 3169a73a007923cb06ca6a1482debed3
+      size: 9656
+    - path: src/industrialguard/models/padim.py
+      hash: md5
+      md5: 82a56dfd878a2a3f50c4cb35c92075fd
+      size: 13372
+    - path: src/industrialguard/models/postprocessing.py
+      hash: md5
+      md5: d2018fd92e16fb52b39ff7e634b8687f
+      size: 1370
+    params:
+      params.yaml:
+        evaluation:
+          threshold_quantile: 0.95
+          designation: SYNTHETIC
+        generation.seed: 42
+        model:
+          name: padim
+          backbone: resnet18
+          pretrained: false
+          feature_dim: 16
+          covariance_epsilon: 0.0001
+          patch_batch_size: 64
+          smoothing_sigma: 1.0
+          device: cpu
+    outs:
+    - path: .cache/phase2_synthetic/evaluation/evaluation_report.json
+      hash: md5
+      md5: 4139a16dd022ba9c31c78949f6279f12
+      size: 25061
+    - path: .cache/phase2_synthetic/evaluation/metrics.json
+      hash: md5
+      md5: 6b55ce66eeaf4aec6d50d123d41ffc81
+      size: 448
+  export:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline export 
+      --params params.yaml
+    deps:
+    - path: .cache/phase2_synthetic/evaluation
+      hash: md5
+      md5: 7ae61a01d115b566cd13391ea8aa5567.dir
+      size: 25509
+      nfiles: 2
+    - path: .cache/phase2_synthetic/model
+      hash: md5
+      md5: 2b6e5c0781a51f0cc35e2e8d99ad30d9.dir
+      size: 45073026
+      nfiles: 2
+    - path: .cache/phase2_synthetic/prepared/prepared_manifest.json
+      hash: md5
+      md5: dca3e2e64c14d5c424abc3af50c41f53
+      size: 16529
+    - path: .cache/phase2_synthetic/raw/dataset_manifest.json
+      hash: md5
+      md5: eafca43d56a98c6bd285538f732417bc
+      size: 14103
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    outs:
+    - path: .cache/phase2_synthetic/export
+      hash: md5
+      md5: a7acd17f9be8d98c937e86aaf3d27094.dir
+      size: 45131399
+      nfiles: 10
+  phase3_synthetic_baselines:
+    cmd: python -m industrialguard.experiments.phase3_synthetic_baselines 
+      --params params.yaml
+    deps:
+    - path: .cache/phase2_synthetic/prepared
+      hash: md5
+      md5: 515bcad9255dc6c90490993abf220ea7.dir
+      size: 1907421
+      nfiles: 29
+    - path: .cache/phase2_synthetic/raw
+      hash: md5
+      md5: edf6104075ba1c939d763190a74dcc39.dir
+      size: 28480
+      nfiles: 58
+    - path: src/industrialguard/benchmarking/engine.py
+      hash: md5
+      md5: 29d9fab5eb2cd8a251811a8d5d08915d
+      size: 31906
+    - path: src/industrialguard/benchmarking/synthetic_scope.py
+      hash: md5
+      md5: 29ef8113b3bbad9813296effea30c18c
+      size: 14162
+    - path: src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      hash: md5
+      md5: a77a67f5226603b113f143dc101e4e8e
+      size: 24538
+    - path: src/industrialguard/experiments/phase3_synthetic_baselines.py
+      hash: md5
+      md5: 639dd2b18c2d8fcee43474585e8b5ae7
+      size: 19418
+    - path: src/industrialguard/mlops/provenance.py
+      hash: md5
+      md5: 555231ce71a05895f80d30fbad3b1e61
+      size: 7270
+    - path: src/industrialguard/mlops/synthetic_tracking.py
+      hash: md5
+      md5: aaeb8e3baeb186c9f0151022994c7014
+      size: 13506
+    - path: src/industrialguard/mlops/tracking.py
+      hash: md5
+      md5: 59bbbdbe50b1a3df084b052e2fa25af6
+      size: 18159
+    - path: src/industrialguard/models/padim.py
+      hash: md5
+      md5: 82a56dfd878a2a3f50c4cb35c92075fd
+      size: 13372
+    - path: src/industrialguard/models/patchcore.py
+      hash: md5
+      md5: 923bfe8d28f516722d9ebcc2a02c4b5c
+      size: 28584
+    params:
+      params.yaml:
+        evaluation:
+          threshold_quantile: 0.95
+          designation: SYNTHETIC
+        generation.seed: 42
+        model:
+          name: padim
+          backbone: resnet18
+          pretrained: false
+          feature_dim: 16
+          covariance_epsilon: 0.0001
+          patch_batch_size: 64
+          smoothing_sigma: 1.0
+          device: cpu
+        phase3:
+          patchcore:
+            coreset_ratio: 0.1
+            max_memory_bank: 512
+            max_candidates: 2048
+            patch_stride: 4
+            query_chunk_size: 512
+          tracking:
+            enabled: false
+            initialize_remote_experiment: false
+        preprocessing.image_size: 64
+    outs:
+    - path: .cache/phase3_synthetic
+      hash: md5
+      md5: e18b7c273442c65b2ba2e31ffe2ce203.dir
+      size: 90028578
+      nfiles: 17

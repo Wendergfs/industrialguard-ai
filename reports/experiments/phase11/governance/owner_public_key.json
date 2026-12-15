@@ -1,0 +1,8 @@
+{
+  "algorithm": "Ed25519",
+  "key_id": "industrialguard-owner-169dfe10cd0ff615",
+  "public_key_raw_base64": "kPKimJFKl/N9eQtGjSC0NcR1EmuKlPyBPQ6vfnZLUJ8=",
+  "public_key_sha256": "c638ac8cc9099cfafb702b4a47d3f6131c7f6a0c4b4f43b2656c094d37b33819",
+  "schema_name": "industrialguard.public_key_export",
+  "schema_version": "1.0"
+}

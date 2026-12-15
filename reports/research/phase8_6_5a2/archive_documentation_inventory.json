@@ -1,0 +1,23 @@
+{
+  "facts_transcribed_from_archive_readme": {
+    "commercial_use_note_present": true,
+    "copyright_notice_present": true,
+    "full_license_file_sha256": "a355a57937552790ebd751f8a8026b23882160ab73f1c38f8030456dfcf1a330",
+    "license_notice_present": true,
+    "research_citation_present": true
+  },
+  "limitations": "Archive notices state a copyright notice and license but do not independently establish chain of title, dataset ownership, collection methodology, sensor conditions, annotator identity, or annotation adjudication. Verify full terms for the intended use with the rights holder where needed.",
+  "mpdd_archive_documentation_candidates": [],
+  "mvtec_archive_documents": {
+    "license.txt": {
+      "archive_member": "license.txt",
+      "sha256": "a355a57937552790ebd751f8a8026b23882160ab73f1c38f8030456dfcf1a330",
+      "size_bytes": 20845
+    },
+    "readme.txt": {
+      "archive_member": "readme.txt",
+      "sha256": "60222d7e42a41e6e63ee6ed632d1149b76705fa49924b4c7594ebfc36f0a667c",
+      "size_bytes": 881
+    }
+  }
+}

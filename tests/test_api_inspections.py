@@ -306,7 +306,9 @@ def test_registered_non_synthetic_provider_inspection_uses_verified_registry_pai
             )
 
     provider = RegisteredInferenceProvider(
-        FixtureProvider(), tmp_path, tmp_path / "registry"
+        FixtureProvider(),
+        tmp_path,
+        registry=FilesystemModelRegistry(tmp_path, tmp_path / "registry"),
     )
     app = create_app(
         settings=APISettings(

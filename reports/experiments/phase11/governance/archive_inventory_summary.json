@@ -1,0 +1,88 @@
+{
+  "anomalous_images_with_expected_mask_paths": 282,
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "archive_size_bytes": 1825041283,
+  "category_role_counts": {
+    "bracket_black": {
+      "source_train_normal_pool": 289,
+      "test_anomalous_quarantined": 47,
+      "test_normal_quarantined": 32,
+      "train_role_normal": 260,
+      "validation_role_normal": 29
+    },
+    "bracket_brown": {
+      "source_train_normal_pool": 185,
+      "test_anomalous_quarantined": 51,
+      "test_normal_quarantined": 26,
+      "train_role_normal": 167,
+      "validation_role_normal": 18
+    },
+    "bracket_white": {
+      "source_train_normal_pool": 110,
+      "test_anomalous_quarantined": 30,
+      "test_normal_quarantined": 30,
+      "train_role_normal": 99,
+      "validation_role_normal": 11
+    },
+    "connector": {
+      "source_train_normal_pool": 128,
+      "test_anomalous_quarantined": 14,
+      "test_normal_quarantined": 30,
+      "train_role_normal": 115,
+      "validation_role_normal": 13
+    },
+    "metal_plate": {
+      "source_train_normal_pool": 54,
+      "test_anomalous_quarantined": 71,
+      "test_normal_quarantined": 26,
+      "train_role_normal": 49,
+      "validation_role_normal": 5
+    },
+    "tubes": {
+      "source_train_normal_pool": 122,
+      "test_anomalous_quarantined": 69,
+      "test_normal_quarantined": 32,
+      "train_role_normal": 110,
+      "validation_role_normal": 12
+    }
+  },
+  "dataset_fingerprint": "fdbe364fb571035a58c66c2e4730a85e6b3e872ffc62ca0163af0a0190eedd0b",
+  "discovery_warnings": [],
+  "duplicate_content_details": [],
+  "file_entries": 1628,
+  "generated_at": "2026-11-30T18:04:15Z",
+  "governance_decision": "NO_GO",
+  "governance_decision_reason": "Current registry has no MPDD usage authorization; protocol is BLOCKED; no signed evidence records or pinned project-owner trust root are provisioned.",
+  "image_duplicate_hash_groups": 0,
+  "image_files": 1346,
+  "license_and_usage_authorized": false,
+  "manifest_fingerprint": "198cfaae1e3cce7990e7aaeb1c7773427cee57b558a34e26b05a4a31aaa80852",
+  "manifest_structural_validation": {
+    "categories": [
+      "bracket_black",
+      "bracket_brown",
+      "bracket_white",
+      "connector",
+      "metal_plate",
+      "tubes"
+    ],
+    "content_fingerprint": "198cfaae1e3cce7990e7aaeb1c7773427cee57b558a34e26b05a4a31aaa80852",
+    "errors": [],
+    "record_count": 1346,
+    "valid": true,
+    "warnings": []
+  },
+  "mask_duplicate_hash_groups": 0,
+  "mask_files": 282,
+  "note": "File SHA-256 values and exact member refs are in the draft manifest. This inventory is not a signed approval or execution authorization.",
+  "role_totals": {
+    "QUARANTINED_test_anomalous": 282,
+    "QUARANTINED_test_normal": 176,
+    "TRAIN_normal": 800,
+    "VALIDATION_normal": 88
+  },
+  "split_fingerprint": "caf932b6287d3f59a3ccef17977416d93d27fe6cb4755a97eaa4d071bcdffcb3",
+  "status": "BLOCKED_PENDING_TRUST_APPROVAL",
+  "test_set_access_authorized": false,
+  "zip_testzip_corrupt_member": null
+}

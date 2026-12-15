@@ -28,11 +28,11 @@ Compose named volumes (with the default project name `industrialguard`) are:
 |---|---|---|---|
 | `industrialguard_postgres_data` | PostgreSQL data directory | Database rows and Alembic state | PostgreSQL container |
 | `industrialguard_inspection_artifacts` | `/var/lib/industrialguard/inspection-artifacts` | Uploaded originals and generated anomaly maps | Backend `app` user |
-| `industrialguard_mlflow_data` | `/var/lib/industrialguard/mlflow` | Optional local MLflow tracking store | Backend `app` user |
+| MLflow tracking and registry | DagsHub HTTPS endpoint | No local MLflow database volume; credentials only reach backend |
 
 These are Docker Engine-managed volumes, not folders in the repository. Their host storage location depends on the Engine installation (for Docker Desktop, the Linux VM). It could not be resolved here because Engine access was denied.
 
-The optional model overlay binds host paths from `.env` read-only into the exact in-container project-relative paths used by the Phase 12 registry and Phase 11 provider. The overlay uses `create_host_path: false`, so missing artifact paths fail instead of silently creating empty model directories. Do not bind datasets or `.dvc/config.local`.
+The optional model overlay binds host checkpoint/calibration paths from `.env` read-only into the exact in-container project-relative paths used by the Phase 11 provider. DagsHub is authoritative for registry metadata; local files are only a deployment payload cache and their hashes are checked against the remote manifest. The overlay uses `create_host_path: false`, so missing artifacts fail. Do not bind datasets or `.dvc/config.local`.
 
 ## Migration and checks
 

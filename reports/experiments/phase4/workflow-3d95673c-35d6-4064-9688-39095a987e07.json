@@ -1,0 +1,81 @@
+{
+  "artifacts": {
+    "artifacts": {
+      "padim": {
+        "checkpoint_round_trip_prediction_equal": true,
+        "checkpoint_sha256": "9101b0ffea591aa8ae61a4d3030b6c945ae89ac108be9ad9c386fc5abcd57c18",
+        "directory": ".cache/phase3_synthetic/padim",
+        "verified_file_count": 7
+      },
+      "patchcore": {
+        "checkpoint_round_trip_prediction_equal": true,
+        "checkpoint_sha256": "0a8393c41dca073be0ce66ac21b906a30a1df0f394cbd888fc04cc5cbcb79a70",
+        "directory": ".cache/phase3_synthetic/patchcore",
+        "verified_file_count": 7
+      },
+      "phase2": {
+        "directory": ".cache/phase2_synthetic/export",
+        "verified_file_count": 9
+      }
+    },
+    "data_designation": "SYNTHETIC"
+  },
+  "data_designation": "SYNTHETIC",
+  "duration_seconds": 3.611668,
+  "dvc": {
+    "command": [
+      "D:\\industrialguard-ai\\.venv\\Scripts\\python.exe",
+      "-m",
+      "dvc",
+      "repro",
+      "export",
+      "phase3_synthetic_baselines"
+    ],
+    "duration_seconds": 1.9193559000268579,
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "Stage 'generate_data' didn't change, skipping\nStage 'validate_data' didn't change, skipping\nStage 'preprocess' didn't change, skipping\nStage 'train' didn't change, skipping\nStage 'evaluate' didn't change, skipping\nStage 'export' didn't change, skipping\nStage 'phase3_synthetic_baselines' didn't change, skipping\nData and pipelines are up to date.\n"
+  },
+  "dvc_post_run_status": {
+    "duration_seconds": 1.0738559002056718,
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "Data and pipelines are up to date.\n"
+  },
+  "error": null,
+  "finished_at": "2026-12-14T05:36:24.256308+00:00",
+  "flow_name": "industrialguard_training_flow",
+  "flow_run_id": "3d95673c-35d6-4064-9688-39095a987e07",
+  "mlflow": {
+    "registry_versions": 0,
+    "runs": 0,
+    "status": "disabled"
+  },
+  "mode": "full",
+  "project_root": "industrialguard-ai",
+  "schema_version": 1,
+  "scope_after_dvc": {
+    "data_designation": "SYNTHETIC",
+    "dataset_fingerprint": "489da5269ca080a5acb9972e1b8ec2a5a57351ab49dde6f0606a348586d121be",
+    "dataset_id": "synthetic-phase2-industrial-v1",
+    "split_counts": {
+      "calibration": 6,
+      "test": 10,
+      "train": 12
+    },
+    "status": "validated"
+  },
+  "scope_before_dvc": {
+    "data_designation": "SYNTHETIC",
+    "dataset_fingerprint": "489da5269ca080a5acb9972e1b8ec2a5a57351ab49dde6f0606a348586d121be",
+    "dataset_id": "synthetic-phase2-industrial-v1",
+    "split_counts": {
+      "calibration": 6,
+      "test": 10,
+      "train": 12
+    },
+    "status": "validated"
+  },
+  "started_at": "2026-12-14T05:36:20.644640+00:00",
+  "state": "completed"
+}

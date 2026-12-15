@@ -56,17 +56,17 @@ services:
       UPLOAD_RETENTION_HOURS: "0"
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       API_VERSION: ${API_VERSION:-0.1.0}
-      PHASE12_MLFLOW_STORE: /var/lib/industrialguard/mlflow
+      INDUSTRIALGUARD_MLFLOW_BACKEND: dagshub
+      MLFLOW_TRACKING_URI: https://dagshub.com/Wendergfs/industrialguard-ai.mlflow
+      MLFLOW_TRACKING_USERNAME: ${MLFLOW_TRACKING_USERNAME:?Set MLFLOW_TRACKING_USERNAME in the backend secret environment}
+      MLFLOW_TRACKING_PASSWORD: ${MLFLOW_TRACKING_PASSWORD:?Set MLFLOW_TRACKING_PASSWORD in the backend secret environment}
       PHASE11_ARTIFACT_ROOT: /app/reports/phase10/phase10_8/runs/phase10-8-20261213T150230Z-707415a8
       PHASE11_CALIBRATION_ROOT: /app/reports/phase11/calibration/v2
       PHASE11_ENSEMBLE_CONFIG: /app/configs/inference/phase11_ensemble.json
       PHASE12_MODEL_REGISTRY: /app/reports/phase12/model_registry
       PHASE12_REQUIRE_REGISTERED_MODEL: "true"
-      PHASE12_MLFLOW_TRACKING_ENABLED: ${PHASE12_MLFLOW_TRACKING_ENABLED:-true}
-      INDUSTRIALGUARD_MLFLOW_BACKEND: local
     volumes:
       - inspection_artifacts:/var/lib/industrialguard/inspection-artifacts
-      - mlflow_data:/var/lib/industrialguard/mlflow
     depends_on:
       db:
         condition: service_healthy
@@ -104,7 +104,6 @@ services:
 volumes:
   postgres_data:
   inspection_artifacts:
-  mlflow_data:
 
 networks:
   app_internal:

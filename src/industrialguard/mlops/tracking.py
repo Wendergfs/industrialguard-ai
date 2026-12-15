@@ -1,4 +1,4 @@
-"""Privacy-conscious experiment identifiers and local MLflow setup."""
+"""Privacy-conscious experiment metadata and required DagsHub MLflow setup."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import importlib
 import json
 import os
 import re
-import urllib.parse
+import threading
 from collections.abc import Mapping, MutableMapping
 from pathlib import Path
 from typing import Any
@@ -20,15 +20,34 @@ DAGSHUB_PASSWORD_ENV = "MLFLOW_TRACKING_PASSWORD"
 TEAM_MEMBER_ENV = "INDUSTRIALGUARD_TEAM_MEMBER"
 DAGSHUB_TRACKING_URI = "https://dagshub.com/Wendergfs/industrialguard-ai.mlflow"
 PHASE8_EXPERIMENT_NAME = "IndustrialGuard-Phase8-Multi-Category-Benchmark"
+_DAGSHUB_INIT_LOCK = threading.Lock()
+_DAGSHUB_INITIALIZED = False
 
 
 def select_mlflow_backend(environ: Mapping[str, str] | None = None) -> str:
-    """Select local tracking by default or validate explicit backend selection."""
+    """Require the sole supported project tracking backend: DagsHub."""
     environment = os.environ if environ is None else environ
-    backend = environment.get(MLFLOW_BACKEND_ENV, "local").strip().lower()
-    if backend not in {"local", "dagshub"}:
-        raise ValueError(f"{MLFLOW_BACKEND_ENV} must be either 'local' or 'dagshub'")
-    return backend
+    backend = environment.get(MLFLOW_BACKEND_ENV, "dagshub").strip().lower()
+    if backend != "dagshub":
+        raise ValueError(
+            f"{MLFLOW_BACKEND_ENV} must be 'dagshub'; local MLflow backends are disabled"
+        )
+    return "dagshub"
+
+
+def _initialize_dagshub_once() -> None:
+    """Use the supported DagsHub client initializer once per process."""
+    global _DAGSHUB_INITIALIZED
+    if _DAGSHUB_INITIALIZED:
+        return
+    with _DAGSHUB_INIT_LOCK:
+        if _DAGSHUB_INITIALIZED:
+            return
+        dagshub = importlib.import_module("dagshub")
+        dagshub.init(
+            repo_owner="Wendergfs", repo_name="industrialguard-ai", mlflow=True
+        )
+        _DAGSHUB_INITIALIZED = True
 
 
 def _validate_dagshub_environment(environ: Mapping[str, str]) -> str:
@@ -136,30 +155,16 @@ def configure_mlflow_backend(
     initialize_remote_experiment: bool = False,
     environ: MutableMapping[str, str] | None = None,
 ) -> str:
-    """Configure local SQLite or the explicit shared DagsHub tracking backend.
+    """Configure the exclusive shared DagsHub tracking and registry endpoint.
 
     Remote experiment creation is opt-in. Existing remote experiments must use
     the server-managed ``mlflow-artifacts:/`` storage URI.
     """
+    del project_root
     environment = os.environ if environ is None else environ
     selected = select_mlflow_backend(environment) if backend is None else backend
-    if selected not in {"local", "dagshub"}:
-        raise ValueError("MLflow backend must be either 'local' or 'dagshub'")
-    if selected == "local":
-        if initialize_remote_experiment:
-            raise ValueError(
-                "--initialize-remote-experiment is valid only with the DagsHub backend"
-            )
-        uri = configure_local_mlflow(
-            project_root,
-            mlflow_module,
-            experiment_name=experiment_name,
-        )
-        environment[DAGSHUB_TRACKING_URI_ENV] = uri
-        environment["MLFLOW_EXPERIMENT_NAME"] = experiment_name
-        environment.pop("MLFLOW_EXPERIMENT_ID", None)
-        return uri
-
+    if selected != "dagshub":
+        raise ValueError("Local MLflow backends are disabled; use DagsHub")
     uri = _validate_dagshub_environment(environment)
     configured_name = environment.get("MLFLOW_EXPERIMENT_NAME", "").strip()
     if configured_name and configured_name != experiment_name:
@@ -168,10 +173,7 @@ def configure_mlflow_backend(
         )
     if mlflow_module is None:
         mlflow_module = importlib.import_module("mlflow")
-    mlflow_module.set_tracking_uri(uri)
-    set_registry_uri = getattr(mlflow_module, "set_registry_uri", None)
-    if callable(set_registry_uri):
-        set_registry_uri(uri)
+    configure_dagshub_client(mlflow_module, environ=environment)
 
     try:
         experiment = mlflow_module.get_experiment_by_name(experiment_name)
@@ -212,6 +214,33 @@ def configure_mlflow_backend(
         ) from None
     environment["MLFLOW_EXPERIMENT_ID"] = str(experiment.experiment_id)
     environment["MLFLOW_EXPERIMENT_NAME"] = experiment_name
+    return uri
+
+
+def configure_dagshub_client(
+    mlflow_module=None,
+    *,
+    environ: MutableMapping[str, str] | None = None,
+) -> str:
+    """Configure remote MLflow/Registry transport without selecting an experiment."""
+    environment = os.environ if environ is None else environ
+    if select_mlflow_backend(environment) != "dagshub":
+        raise ValueError("DagsHub is the only supported MLflow backend")
+    uri = _validate_dagshub_environment(environment)
+    if mlflow_module is None:
+        mlflow_module = importlib.import_module("mlflow")
+    if environment is os.environ:
+        try:
+            _initialize_dagshub_once()
+        except Exception as exc:  # noqa: BLE001 - SDK exceptions vary by version.
+            raise RuntimeError(
+                "DagsHub client initialization failed before MLflow access "
+                f"({type(exc).__name__}); credentials were omitted."
+            ) from None
+    mlflow_module.set_tracking_uri(uri)
+    set_registry_uri = getattr(mlflow_module, "set_registry_uri", None)
+    if callable(set_registry_uri):
+        set_registry_uri(uri)
     return uri
 
 
@@ -274,11 +303,10 @@ def redact_config(value: Any, key: str = "") -> Any:
     return value
 
 
-def tracking_uri(project_root: Path) -> str:
-    """Return a persistent, local-only SQLite-backed MLflow tracking URI."""
-    database = (project_root / "runs" / "mlflow" / "mlflow.db").resolve()
-    database.parent.mkdir(parents=True, exist_ok=True)
-    return f"sqlite:///{database.as_posix()}"
+def tracking_uri(project_root: Path | None = None) -> str:
+    """Return the sole supported remote tracking URI."""
+    del project_root
+    return DAGSHUB_TRACKING_URI
 
 
 def configure_local_mlflow(
@@ -287,22 +315,9 @@ def configure_local_mlflow(
     *,
     experiment_name: str = "IndustrialGuard-Phase4-Benchmark",
 ) -> str:
-    """Configure a persistent local SQLite store and local artifact root only."""
-    if mlflow_module is None:
-        mlflow_module = importlib.import_module("mlflow")
-    root = (project_root / "runs" / "mlflow").resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    uri = tracking_uri(project_root)
-    mlflow_module.set_tracking_uri(uri)
-    existing = mlflow_module.get_experiment_by_name(experiment_name)
-    if existing is None:
-        artifact = (root / "artifacts").as_uri()
-        mlflow_module.create_experiment(
-            experiment_name,
-            artifact_location=urllib.parse.quote(artifact, safe=":/"),
-        )
-    mlflow_module.set_experiment(experiment_name)
-    return uri
+    """Reject legacy local backend requests without touching local storage."""
+    del project_root, mlflow_module, experiment_name
+    raise RuntimeError("Local MLflow configuration is disabled; DagsHub is required")
 
 
 def latest_attempt_state(experiment_dir: Path) -> str | None:

@@ -1,0 +1,99 @@
+{
+  "archive": {
+    "expected_file_count": 6644,
+    "format": "tar.xz",
+    "integrity": "passed",
+    "regular_file_count": 6644,
+    "sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+    "size_bytes": 5264982680
+  },
+  "blockers": [
+    "DagsHub history not queried because required remote tracking environment variables are absent.",
+    "Local PaDiM and PatchCore MVTec screw smoke evaluations each scored four test images; exact IDs were not persisted, so all screw test rows are quarantined.",
+    "Dataset owner/license, collection methodology/conditions, and independent annotation/review evidence are not supplied in local audit metadata.",
+    "No MPDD content-hash comparison was performed; only MVTec data access was in scope."
+  ],
+  "categories": {
+    "metal_nut": {
+      "fit_normal": 198,
+      "normal_calibration": 22,
+      "official_test": 115,
+      "proposed_development": 59,
+      "proposed_sealed": 56,
+      "quarantined_test": 115,
+      "records": 335
+    },
+    "screw": {
+      "fit_normal": 288,
+      "normal_calibration": 32,
+      "official_test": 160,
+      "proposed_development": 82,
+      "proposed_sealed": 78,
+      "quarantined_test": 160,
+      "records": 480
+    }
+  },
+  "errors": [],
+  "fingerprints": {
+    "archive_sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+    "canonical_split_sha256": "9783e4f5e1bf8a2431ee4e65558e71ba8b6c842dafdfdd1d1275f0e7981f2636",
+    "inventory_sha256": "7358dfde8d80c1be5d9e224710549c366d0e89ba956a24649b9a236e30617e73",
+    "manifest_file_sha256": "b06704735a4da0f17aa761708be7714bcf679dbf8d63715fa1483cc0c9e151e7",
+    "normal_split_algorithm": "industrialguard.data.split_manager.create_splits; seed=42; validation_fraction=0.1",
+    "test_split_algorithm": "sha256-stratified-half-v1"
+  },
+  "generated_utc": "2026-11-29T21:38:55.369537+00:00",
+  "inventory": {
+    "archive_discovery_match": true,
+    "relative_path": "reports/dataset_audit/mvtec_inventory.csv",
+    "selected_records": 815,
+    "sha256": "7358dfde8d80c1be5d9e224710549c366d0e89ba956a24649b9a236e30617e73"
+  },
+  "local_history": {
+    "local_mlflow": "One Phase4 run; no dataset/category/model metadata; synthetic artifact only.",
+    "metal_nut": "No local checkpoint or result located in scoped audit.",
+    "padim_mvtec_screw": {
+      "evaluated_test": 4,
+      "test_anomalies": 3,
+      "test_normals": 1,
+      "test_sample_ids_persisted": false,
+      "threshold_source": "normal validation only",
+      "train": 4,
+      "validation": 4
+    },
+    "patchcore_mvtec_screw": {
+      "evaluated_test": 4,
+      "test_anomalies": 3,
+      "test_normals": 1,
+      "test_sample_ids_persisted": false,
+      "threshold_source": "normal validation only",
+      "train": 4,
+      "validation": 4
+    }
+  },
+  "provenance_completeness": {
+    "MPDD_overlap": "not checked",
+    "acquisition_conditions": "not supplied",
+    "annotation_adjudication": "not independently verified",
+    "archive_sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+    "collection_methodology": "not supplied",
+    "human_review_evidence": "not supplied",
+    "license_usage_restrictions": "not verified",
+    "per_sample_transformation_history": "not available",
+    "remote_usage_history": "unavailable; no DagsHub request made",
+    "source": "MVTec AD identity in project config; authoritative owner evidence missing"
+  },
+  "remote_mlflow": "NOT_QUERIED: tracking variables absent; no remote requests made.",
+  "runtime_seconds": 123.73,
+  "schema": "industrialguard.mvtec-split-validation/v1",
+  "status": "BLOCKED",
+  "validation": {
+    "anomalous_masks_nonempty_binary": true,
+    "cross_role_hash_overlaps": [],
+    "duplicate_image_hash_groups": [],
+    "duplicate_mask_hash_groups": [],
+    "missing_members": 0,
+    "normal_samples_without_masks": true,
+    "target_files_hashed": 1027
+  }
+}

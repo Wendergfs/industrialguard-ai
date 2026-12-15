@@ -1,0 +1,37 @@
+FROM python:3.11.18-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src \
+    PREFECT_HOME=/var/lib/industrialguard/prefect \
+    DVC_SITE_CACHE_DIR=/var/lib/industrialguard/dvc-site-cache \
+    PREFECT_LOGGING_LEVEL=INFO \
+    INDUSTRIALGUARD_REPORT_DIR=/app/reports/experiments/phase4 \
+    INDUSTRIALGUARD_LOG_FILE=/var/lib/industrialguard/logs/pipeline.log
+
+WORKDIR /app
+
+COPY pyproject.toml dvc.yaml dvc.lock params.yaml prefect.yaml ./
+COPY src ./src
+
+RUN python -m pip install --no-cache-dir --disable-pip-version-check \
+      ".[mlops,orchestration,evaluation]" "torchvision>=0.25.0" \
+    && groupadd --system industrialguard \
+    && useradd --system --gid industrialguard --home-dir /var/lib/industrialguard industrialguard \
+    && mkdir -p \
+      /var/lib/industrialguard/dvc-cache \
+      /var/lib/industrialguard/dvc-site-cache \
+      /var/lib/industrialguard/logs \
+      /var/lib/industrialguard/prefect \
+      /app/.cache/phase2_synthetic \
+      /app/.cache/phase3_synthetic \
+      /app/reports/experiments/phase4 \
+    && dvc init --no-scm --quiet \
+    && dvc config cache.dir /var/lib/industrialguard/dvc-cache \
+    && chown -R industrialguard:industrialguard \
+      /var/lib/industrialguard /app/.dvc /app/.cache /app/reports
+
+USER industrialguard:industrialguard
+
+ENTRYPOINT ["python", "-m", "industrialguard.orchestration.docker_entrypoint"]
+CMD ["--mode", "full"]

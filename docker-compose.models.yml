@@ -1,4 +1,5 @@
-# Optional read-only mounts for the existing local Phase 11/12 model artifacts.
+# Optional read-only mounts for checkpoint/calibration payloads referenced by
+# the authoritative DagsHub Model Registry. Registry metadata is never read here.
 # Use together with docker-compose.yml. The application image does not copy
 # these files, and the model runtime dependencies remain a separate requirement.
 services:
@@ -19,12 +20,6 @@ services:
       - type: bind
         source: ${PHASE11_ENSEMBLE_CONFIG_HOST_PATH:?Set PHASE11_ENSEMBLE_CONFIG_HOST_PATH in .env}
         target: /app/configs/inference/phase11_ensemble.json
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ${PHASE12_MODEL_REGISTRY_HOST_PATH:?Set PHASE12_MODEL_REGISTRY_HOST_PATH in .env}
-        target: /app/reports/phase12/model_registry
         read_only: true
         bind:
           create_host_path: false

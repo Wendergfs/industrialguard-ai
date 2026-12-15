@@ -1,0 +1,93 @@
+{
+  "category": "bracket_black",
+  "configuration": {
+    "batch_size": 2,
+    "image_size": 256,
+    "model_config": {
+      "backbone": "resnet18",
+      "covariance_epsilon": 0.0001,
+      "feature_dim": 50,
+      "patch_batch_size": 256,
+      "pretrained": true,
+      "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+      "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "pretrained_weights_source": "local torchvision cache",
+      "seed": 42,
+      "smoothing_sigma": 2.0
+    },
+    "seed": 42,
+    "threshold_quantile": 0.995
+  },
+  "counts": {
+    "calibration_normal": 29,
+    "test_anomalous": 47,
+    "test_normal": 32,
+    "train_normal": 260
+  },
+  "dataset_archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "image": {
+    "auroc": 0.7606382978723404,
+    "average_precision": 0.7403046210733453,
+    "confusion": {
+      "fn": 44,
+      "fp": 2,
+      "tn": 30,
+      "tp": 3
+    },
+    "f1": 0.11538461538461539,
+    "non_finite_score_count": 0,
+    "positive_class": 1,
+    "precision": 0.6,
+    "recall": 0.06382978723404255,
+    "score_direction": "higher_is_more_anomalous",
+    "undefined_behavior": "ranking metrics are null for empty or single-class labels; precision/recall are null when denominator is zero"
+  },
+  "independent_post_selection_evaluation": false,
+  "legal_clearance_claimed": false,
+  "model": "padim",
+  "official_test_used_for_comparison": true,
+  "owner_exploratory_use_accepted": true,
+  "performance": {
+    "checkpoint_sha256": "0fcadf3029ce3d8275bed848092d854f9950fee6d6a0f3574f57d4c7ae324a53",
+    "checkpoint_size_bytes": 86574471,
+    "cpu_peak_memory_sampling_interval_ms": 50,
+    "cpu_sampled_peak_process_rss_bytes": 1238478848,
+    "cuda_peak_memory_bytes": null,
+    "fit_seconds": 53.59678150014952,
+    "median_inference_latency_ms_per_image": 120.29414996504784,
+    "p95_inference_latency_ms_per_image": 161.83945001102984,
+    "throughput_images_per_second": 8.014311165156917
+  },
+  "pixel": {
+    "aupro": 0.5613821712407668,
+    "aupro_aggregation": "collection-level for equal-sized images; mean of defined per-image AUPRO for different image dimensions",
+    "auroc": 0.827698850486793,
+    "average_precision": 0.0030613950579580725,
+    "confusion": {
+      "fn": 4344,
+      "fp": 50480,
+      "tn": 5122326,
+      "tp": 194
+    },
+    "dice": 0.007027457799029197,
+    "false_positive_background_pixels": 50480,
+    "ground_truth_defect_pixels": 4538,
+    "iou": 0.003526118724780981,
+    "non_finite_score_count": 0,
+    "positive_class": 1,
+    "precision": 0.0038283932588704266,
+    "predicted_defect_pixels": 50674,
+    "recall": 0.04275011018069634,
+    "score_direction": "higher_is_more_anomalous",
+    "undefined_behavior": "ranking metrics are null for single-class pixels; AUPRO is null when undefined or any map score is non-finite; overlap metrics are null for zero denominators"
+  },
+  "status": "completed",
+  "thresholds": {
+    "calibration_count": 29,
+    "image": 142059.16132812496,
+    "method": "normal_quantile",
+    "pixel": 1768.954833984375,
+    "quantile": 0.995,
+    "source_role": "CALIBRATION"
+  }
+}

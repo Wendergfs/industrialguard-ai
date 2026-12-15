@@ -1,0 +1,111 @@
+stages:
+  generate_data:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline generate_data --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+    params:
+      - generation
+    outs:
+      - .cache/phase2_synthetic/raw
+
+  validate_data:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline validate_data --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      - .cache/phase2_synthetic/raw
+    outs:
+      - .cache/phase2_synthetic/validation_report.json
+
+  preprocess:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline preprocess --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      - src/industrialguard/data/transforms.py
+      - .cache/phase2_synthetic/raw
+      - .cache/phase2_synthetic/validation_report.json
+    params:
+      - preprocessing
+    outs:
+      - .cache/phase2_synthetic/prepared
+
+  train:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline train --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      - src/industrialguard/benchmarking/synthetic_scope.py
+      - src/industrialguard/benchmarking/engine.py
+      - src/industrialguard/benchmarking/adapters.py
+      - src/industrialguard/models/padim.py
+      - src/industrialguard/models/base.py
+      - src/industrialguard/models/backbones.py
+      - src/industrialguard/models/postprocessing.py
+      - src/industrialguard/models/checkpoint_metadata.py
+      - .cache/phase2_synthetic/raw
+      - .cache/phase2_synthetic/prepared
+    params:
+      - generation.seed
+      - model
+    outs:
+      - .cache/phase2_synthetic/model
+
+  evaluate:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline evaluate --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      - src/industrialguard/benchmarking/synthetic_scope.py
+      - src/industrialguard/benchmarking/engine.py
+      - src/industrialguard/benchmarking/adapters.py
+      - src/industrialguard/benchmarking/contracts.py
+      - src/industrialguard/benchmarking/metrics.py
+      - src/industrialguard/evaluation/diagnostic_contract.py
+      - src/industrialguard/mlops/provenance.py
+      - src/industrialguard/models/padim.py
+      - src/industrialguard/models/base.py
+      - src/industrialguard/models/backbones.py
+      - src/industrialguard/models/postprocessing.py
+      - src/industrialguard/models/checkpoint_metadata.py
+      - .cache/phase2_synthetic/raw
+      - .cache/phase2_synthetic/prepared
+      - .cache/phase2_synthetic/model/padim_synthetic.pt
+    params:
+      - generation.seed
+      - model
+      - evaluation
+    metrics:
+      - .cache/phase2_synthetic/evaluation/metrics.json
+    outs:
+      - .cache/phase2_synthetic/evaluation/evaluation_report.json
+
+  export:
+    cmd: python -m industrialguard.experiments.phase2_synthetic_pipeline export --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      - .cache/phase2_synthetic/raw/dataset_manifest.json
+      - .cache/phase2_synthetic/prepared/prepared_manifest.json
+      - .cache/phase2_synthetic/model
+      - .cache/phase2_synthetic/evaluation
+    outs:
+      - .cache/phase2_synthetic/export
+
+  phase3_synthetic_baselines:
+    cmd: python -m industrialguard.experiments.phase3_synthetic_baselines --params params.yaml
+    deps:
+      - src/industrialguard/experiments/phase3_synthetic_baselines.py
+      - src/industrialguard/experiments/phase2_synthetic_pipeline.py
+      - src/industrialguard/mlops/synthetic_tracking.py
+      - src/industrialguard/mlops/tracking.py
+      - src/industrialguard/mlops/provenance.py
+      - src/industrialguard/benchmarking/synthetic_scope.py
+      - src/industrialguard/benchmarking/engine.py
+      - src/industrialguard/models/padim.py
+      - src/industrialguard/models/patchcore.py
+      - .cache/phase2_synthetic/raw
+      - .cache/phase2_synthetic/prepared
+    params:
+      - generation.seed
+      - preprocessing.image_size
+      - model
+      - evaluation
+      - phase3
+    outs:
+      - .cache/phase3_synthetic

@@ -1,12 +1,12 @@
-"""Validate all local Phase 12 manifests and paired artifact hashes."""
+"""Validate remote Phase 12 DagsHub versions and paired artifact hashes."""
 
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
-from industrialguard.mlops.model_lifecycle import FilesystemModelRegistry
+from industrialguard.mlops.dagshub_registry import DagsHubModelRegistry
+from industrialguard.mlops.model_tracking import configure_phase12_tracking
 
 
 def main() -> int:
@@ -14,29 +14,21 @@ def main() -> int:
     parser.add_argument("--project-root", type=Path, default=Path.cwd())
     args = parser.parse_args()
     root = args.project_root.resolve()
-    registry = FilesystemModelRegistry(root, root / "reports/phase12/model_registry")
+    import mlflow
+
+    configure_phase12_tracking(root, mlflow)
+    registry = DagsHubModelRegistry(root, client=mlflow.tracking.MlflowClient())
     rows = [
         entry
         for model in ("padim", "patchcore", "ensemble")
         for entry in registry.list_versions(model)
     ]
-    summary = {
-        "status": "passed" if len(rows) == 36 else "incomplete",
-        "registered_versions": len(rows),
-        "artifact_pairs_verified": len(rows),
-        "expected_versions": 36,
-        "tracking_backend": "local_mlflow",
-        "remote_services_contacted": False,
-    }
-    output = root / "reports/phase12/validation_summary.json"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    status = "passed" if len(rows) == 36 else "incomplete"
     print(
-        f"{summary['status']}: {len(rows)} versions, {len(rows)} checkpoint/calibration pairs verified"
+        f"{status}: {len(rows)} DagsHub versions, "
+        f"{len(rows)} checkpoint/calibration pairs SHA-256 verified"
     )
-    return 0 if summary["status"] == "passed" else 1
+    return 0 if status == "passed" else 1
 
 
 if __name__ == "__main__":

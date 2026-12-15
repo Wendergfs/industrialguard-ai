@@ -1,0 +1,37 @@
+generation:
+  seed: 42
+  image_size: 64
+  samples:
+    train_normal: 12
+    calibration_normal: 6
+    test_normal: 4
+    test_anomalous: 6
+
+preprocessing:
+  image_size: 64
+  normalize: true
+
+model:
+  name: padim
+  backbone: resnet18
+  pretrained: false
+  feature_dim: 16
+  covariance_epsilon: 0.0001
+  patch_batch_size: 64
+  smoothing_sigma: 1.0
+  device: cpu
+
+evaluation:
+  threshold_quantile: 0.95
+  designation: SYNTHETIC
+
+phase3:
+  patchcore:
+    coreset_ratio: 0.1
+    max_memory_bank: 512
+    max_candidates: 2048
+    patch_stride: 4
+    query_chunk_size: 512
+  tracking:
+    enabled: true
+    initialize_remote_experiment: true

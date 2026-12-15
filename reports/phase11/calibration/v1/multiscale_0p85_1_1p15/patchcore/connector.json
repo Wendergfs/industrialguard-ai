@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "connector",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "image_center": 6.4803972244262695,
+  "image_scale": 0.08856638088226318,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 5.671738084716772,
+  "image_threshold_raw": 6.982722539901733,
+  "inference_scales": [
+    0.85,
+    1.0,
+    1.15
+  ],
+  "model_name": "patchcore",
+  "pixel_center": 3.008253335952759,
+  "pixel_count": 851968,
+  "pixel_scale": 0.42924716141223906,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 6.922736321432266,
+  "pixel_threshold_raw": 5.979818251132965,
+  "quantile": 0.995,
+  "sample_count": 13,
+  "sample_ids_sha256": "14791e359657c88468659d8dd4154bcdf4c091f591b4cb60af181c5db8a5cdab",
+  "schema_version": 1,
+  "source_calibration_sha256": []
+}

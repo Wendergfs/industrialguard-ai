@@ -1,0 +1,27 @@
+{
+  "authors": [
+    "Stepan Jezek",
+    "Martin Jonak",
+    "Radim Burget",
+    "Pavel Dvorak",
+    "Milos Skotak"
+  ],
+  "dataset_title": "Metal Parts Defect Detection Dataset (MPDD)",
+  "documented_conditions": {
+    "attribution": "If sharing licensed material, retain supplied creator identification, copyright/license/disclaimer notices and a practicable URI; indicate modifications.",
+    "non_commercial": "The license permits reproduction/sharing and adapted material only for NonCommercial purposes, subject to the license terms.",
+    "redistribution": "Do not redistribute the original MPDD archive or raw images from this project without a separate reviewed decision. The repository license notice does not independently establish chain of title or rights in every included item.",
+    "share_alike": "If sharing adapted material, apply CC BY-NC-SA 4.0 or a BY-NC-SA-compatible license and include the license reference."
+  },
+  "legal_review": false,
+  "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "license_version": "4.0",
+  "official_license_file": "https://github.com/stepanje/MPDD/blob/main/LICENSE",
+  "official_repository": "https://github.com/stepanje/MPDD",
+  "paper_citation": "Jezek, S., Jonak, M., Burget, R., Dvorak, P., & Skotak, M. (2021). Deep learning-based defect detection of metal parts: evaluating current methods in complex conditions. 2021 13th International Congress on Ultra Modern Telecommunications and Control Systems and Workshops (ICUMT), 66-71. DOI: 10.1109/ICUMT54235.2021.9631567.",
+  "project_use_approval": false,
+  "source_authentication": "The official repository URL and LICENSE were inspected; this review record has not been signed under the project trust-root mechanism.",
+  "source_reviewed_at": "2026-11-30T18:04:15Z",
+  "status": "SOURCE_LICENSE_DOCUMENTED; PROJECT_USE_REVIEW_PENDING"
+}

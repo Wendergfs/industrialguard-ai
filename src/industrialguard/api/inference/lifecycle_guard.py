@@ -11,6 +11,7 @@ from industrialguard.api.inference.base import (
     InferenceResult,
     ModelInfo,
 )
+from industrialguard.mlops.dagshub_registry import DagsHubModelRegistry
 from industrialguard.mlops.model_lifecycle import FilesystemModelRegistry, RegistryError
 
 
@@ -18,13 +19,17 @@ class RegisteredInferenceProvider:
     """Thin guard binding Phase 11 provider paths to Phase 12 manifests."""
 
     def __init__(
-        self, provider: InferenceProvider, project_root: Path, registry_dir: Path
+        self,
+        provider: InferenceProvider,
+        project_root: Path,
+        *,
+        registry: DagsHubModelRegistry | FilesystemModelRegistry | None = None,
     ):
         self.provider = provider
         self.project_root = project_root.resolve()
-        self.registry = FilesystemModelRegistry(
-            self.project_root, registry_dir.resolve()
-        )
+        # Runtime default is remote. Tests may inject an explicit synthetic registry;
+        # no registry directory or implicit filesystem fallback is accepted here.
+        self.registry = registry or DagsHubModelRegistry(self.project_root)
         self.provider_name = provider.provider_name
 
     def is_available(self) -> bool:

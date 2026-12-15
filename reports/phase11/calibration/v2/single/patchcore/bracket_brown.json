@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "6aaf816af1044fea7d19908d939bc5bfffd74fb48122c243dbdf744df67b36e7",
+  "calibration_version": "phase11-normal-calibration-v1",
+  "category": "bracket_brown",
+  "dataset_fingerprint": "65c12efa2f66bd4f5c7d3fc1c323294fe86dadf67a8c0636d695bc19cdb0da38",
+  "fusion_config_sha256": null,
+  "image_center": 6.580634832382202,
+  "image_scale": 0.13986507668495177,
+  "image_scale_method": "median_mad",
+  "image_threshold_normalized": 1.9594771803369475,
+  "image_threshold_raw": 6.854697258472442,
+  "inference_scales": [
+    1.0
+  ],
+  "model_name": "patchcore",
+  "pixel_center": 2.715185046195984,
+  "pixel_count": 1179648,
+  "pixel_scale": 0.4854906803369522,
+  "pixel_scale_method": "median_mad",
+  "pixel_threshold_normalized": 5.867804729387401,
+  "pixel_threshold_raw": 5.563949556350659,
+  "quantile": 0.995,
+  "sample_count": 18,
+  "sample_ids_sha256": "025c6b1fd8e01cc503161ee831597fab19a10ca0349ad96706da41468a27444b",
+  "schema_version": 1,
+  "source_calibration_sha256": []
+}

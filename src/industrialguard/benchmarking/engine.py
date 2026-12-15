@@ -10,12 +10,12 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import torch
 
-from industrialguard.data.governance_enforcement import ExecutionAuthorization
+from industrialguard.benchmarking.synthetic_scope import SyntheticExperimentScope
 from industrialguard.evaluation.diagnostic_contract import build_per_image_diagnostic
 from industrialguard.evaluation.metrics import select_threshold
 from industrialguard.mlops.provenance import collect_source_provenance
@@ -28,6 +28,9 @@ from .contracts import (
     utc_now,
 )
 from .metrics import image_metrics, pixel_metrics
+
+if TYPE_CHECKING:
+    from industrialguard.data.governance_enforcement import ExecutionAuthorization
 
 
 @dataclass(frozen=True)
@@ -49,7 +52,14 @@ class SyntheticBenchmarkRunner:
         self.threshold_quantile = float(threshold_quantile)
 
     @staticmethod
-    def _require_synthetic_authorization(authorization: Any) -> ExecutionAuthorization:
+    def _require_synthetic_authorization(
+        authorization: Any,
+    ) -> ExecutionAuthorization | SyntheticExperimentScope:
+        if type(authorization) is SyntheticExperimentScope:
+            authorization.verify_current()
+            return authorization
+        from industrialguard.data.governance_enforcement import ExecutionAuthorization
+
         if (
             not isinstance(authorization, ExecutionAuthorization)
             or not authorization.is_validated
@@ -167,6 +177,8 @@ class SyntheticBenchmarkRunner:
                         )
         kwargs = dict(fit_kwargs)
         kwargs["authorization"] = auth
+        if validation_loader is not None:
+            kwargs["validation_authorization"] = auth
         if penalty_loader is not None:
             kwargs["penalty_loader"] = penalty_loader
         with _isolated_seed(self.seed):
@@ -270,6 +282,9 @@ class SyntheticBenchmarkRunner:
         auth = self._require_synthetic_authorization(authorization)
         calibration = self._validate_samples(calibration_samples, role="calibration")
         evaluation = self._validate_samples(evaluation_samples, role="evaluation")
+        if isinstance(auth, SyntheticExperimentScope):
+            auth.verify_samples(calibration, role="calibration")
+            auth.verify_samples(evaluation, role="test")
         dataset_ids = {sample.dataset_id for sample in (*calibration, *evaluation)}
         if len(dataset_ids) != 1:
             raise ValueError(
@@ -575,7 +590,11 @@ class SyntheticBenchmarkRunner:
             checkpoint_fingerprint=checkpoint_fingerprint,
             dataset_id=next(iter(dataset_ids)),
             dataset_split="synthetic_evaluation",
-            dataset_authorization_status=f"authorized:{auth.usage}",
+            dataset_authorization_status=(
+                "synthetic_scope_verified"
+                if isinstance(auth, SyntheticExperimentScope)
+                else f"authorized:{auth.usage}"
+            ),
             data_designation="synthetic",
             sample_count=len(evaluation),
             image_metrics=image_report,

@@ -53,9 +53,17 @@ def test_settings_require_postgresql_in_production_and_reject_mock():
         app_env="production",
         database_url="postgresql+psycopg://user:pass@localhost/db",
         inference_provider="pytorch",
+        mlflow_credentials_configured=True,
     )
     with pytest.raises(ValueError, match="not permitted in production"):
         create_app(settings=production, inference_provider=MockInferenceProvider())
+
+
+def test_api_settings_reject_local_mlflow_and_tracking_disable():
+    with pytest.raises(ValueError, match="only supported MLflow backend"):
+        APISettings(mlflow_backend="local").validate()
+    with pytest.raises(ValueError, match="cannot be disabled"):
+        APISettings(mlflow_tracking_enabled=False).validate()
 
 
 @pytest.fixture

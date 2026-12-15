@@ -1,16 +1,18 @@
 # Runtime dependency lock for the API container (Python 3.11).
-# Direct and resolved transitive packages are pinned. Keep direct pins aligned
-# with the [api] extra in pyproject.toml and update through CI.
+# Runtime pins for the API and its DagsHub MLflow integration. Resolve and
+# validate transitive versions in CI when updating direct dependencies.
 alembic==1.16.2
 annotated-types==0.7.0
 anyio==4.9.0
 click==8.2.1
+dagshub==0.7.3
 fastapi==0.115.14
 greenlet==3.2.3
 h11==0.16.0
 idna==3.10
 Mako==1.3.10
 MarkupSafe==3.0.2
+mlflow==3.18.0
 numpy==2.2.6
 Pillow==11.2.1
 psycopg==3.2.9
